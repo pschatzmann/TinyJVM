@@ -19,7 +19,7 @@ in [Build and flash](build-and-flash.md).
    ```
 
    Put `Blink.java` in `examples/<Sketch>/`, next to the `.ino`. The build tool compiles it and embeds
-   the classes it uses, in `examples/<Sketch>/build/<Sketch>/JavaClasses.h` (see [Arduino API](arduino-api.md)):
+   the classes it uses, in `examples/<Sketch>/build/<Sketch>/JavaClasses.h` (see [Hardware](hardware.md)):
 
    ```sh
    java tools/Tools.java sketches <Sketch> --compile arduino:samd:mkrzero

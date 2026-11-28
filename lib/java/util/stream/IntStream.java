@@ -5,7 +5,7 @@ import java.util.function.IntUnaryOperator;
 import java.util.function.IntFunction;
 import java.util.function.IntConsumer;
 
-// A stream of int values (java.util.stream.IntStream), eager like the library's other streams: the values are
+// A stream of int values (java.util.stream.IntStream), eager and finite (unlike Stream): the values are
 // kept in an array. String.chars() makes one of the characters.
 /**
  * A sequence of int values, with operations that produce new streams.

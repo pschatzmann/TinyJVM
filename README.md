@@ -32,7 +32,7 @@ hard to keep safe and hard to share. TinyJVM aims at a middle ground:
   [Tests](docs/tests.md)), so device code is not limited to the handful of libraries written for
   microcontrollers.
 - **Hardware stays in C++, logic can move to Java.** Native methods bind the hardware to C++ functions
-  ([Native methods](docs/native-methods.md)), so drivers stay where they are fastest, while application
+  ([Native methods](docs/hardware.md)), so drivers stay where they are fastest, while application
   logic such as the desktop GUI toolkit is written in Java.
 
 It is not a replacement for C++ in performance-critical code: it is an interpreter, and it does not
@@ -50,24 +50,14 @@ safety and reuse matter more than raw speed.
 Each chapter is in [docs/](docs/):
 
 - [Loading classes](docs/loading-classes.md) - Embedding classes, class sources, SD card and JAR archives
-- [Native methods](docs/native-methods.md) - Binding C++ functions to Java `native` methods
-- [Memory](docs/memory.md) - Where classes, bytecode and objects live
-- [Networking](docs/networking.md) - java.net on the BSD sockets or the Arduino network classes (compile option)
-- [Object heap and PSRAM](docs/heap-and-psram.md) - The object heap and PSRAM placement
+- [Memory](docs/memory.md) - Where classes, bytecode and objects live, the object heap and PSRAM, the garbage collector and code swapping
+- [Hardware](docs/hardware.md) - Binding C++ functions to Java `native` methods, the Arduino API (pins, PWM, SPI, I2C, `delay()`) and audio output
+- [Networking](docs/networking.md) - java.net on the BSD sockets or the Arduino network classes, the NanoHTTPD server on the host and TLS
+- [Supported Java](docs/supported-java.md) - Supported Java packages and language features, green threads and the third-party libraries that run on TinyJVM
 - [Desktop GUI (tinyjvm.gui, host)](docs/desktop-gui.md) - Widgets written in Java on a small C++ device layer
-- [HTTP server (NanoHTTPD, host)](docs/http-server.md) - NanoHTTPD server on the host
-- [Threads](docs/threads.md) - Green threads, `synchronized`, `wait`/`notify`
-- [Arduino API](docs/arduino-api.md) - Arduino API for Java: pins, PWM, SPI, I2C, `delay()`
-- [Code swapping (RAM to disk)](docs/code-swapping.md) - Swapping class code and arrays to files
-- [Garbage collector](docs/garbage-collector.md) - The mark-and-sweep collector
-- [Supported Java](docs/supported-java.md) - Supported Java packages and language features
-- [Tested libraries](docs/tested-libraries.md) - Third-party libraries (commons, Guava, Gson, jsoup, NanoHTTPD, Jackson) that run on TinyJVM
 - [Tests](docs/tests.md) - The host test suite (CTest)
 - [Java class library](docs/java-class-library.md) - The embedded Java class library
 - [Javadoc API reference](https://pschatzmann.github.io/TinyJVM/api/) - Generated reference for the Java class library
-- [TLS](docs/tls.md) - TLS with TinyTLS
-- [Audio](docs/audio.md) - `javax.sound.sampled` output
-- [Layout](docs/layout.md) - Source layout of the repository
 - [Potential improvements](docs/improvements.md) - Known limits and the changes that would address them
 
 ## Sponsor Me

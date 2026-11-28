@@ -205,4 +205,16 @@ public final class Long extends Number implements Comparable<Long> {
         long magnitude = Long.parseLong(digits, radix);
         return Long.valueOf(negative ? -magnitude : magnitude);
     }
+    // Java 8: the binary operators for stream reductions.
+    public static long sum(long a, long b) {
+        return a + b;
+    }
+
+    public static long max(long a, long b) {
+        return Math.max(a, b);
+    }
+
+    public static long min(long a, long b) {
+        return Math.min(a, b);
+    }
 }

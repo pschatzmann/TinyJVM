@@ -1,19 +1,33 @@
 # Java class library
 
-`lib/java/` is an open-source Java class library that runs on TinyJVM. It is written in
-Java 8 and compiled with `javac --release 8`, so the same source works on a PC and on
-the device. It provides:
+`lib/java/` is the Java class library that TinyJVM programs run against. It is written in Java 8 and
+compiled with `javac --release 8`, so the same source works on a PC and on a device. Only the JDK
+signatures are provided, so code compiled against the real JDK runs unchanged. Behavior is checked
+against the JDK in `test/java/ClassLibTest.java` and `test/java/MathApiTest.java`.
 
-- `java.util`: `ArrayList`, `HashMap`, `Arrays` (`sort`, `toString`, `fill`, `equals`),
-  and the `Iterator`, `Collection`, `List` and `Map` interfaces
-- `java.lang`: `Integer`, `Long`, `Boolean`, `Character`, `Comparable`, `Iterable`, `NumberFormatException`
+## API reference
 
-Only the JDK signatures are provided, so code compiled against the real JDK runs unchanged.
-Behavior is checked against the JDK in `test/java/ClassLibTest.java`.
+The classes of `java.lang`, `java.util` (with its subpackages), `java.io`, `java.net`, `java.text` and
+`java.security` are documented in the [Javadoc API reference](https://pschatzmann.github.io/TinyJVM/api/).
+The other packages are:
 
-Devices embed only the classes a program uses. The full library is about 1 MB of compiled classes,
-which is 76% of the 1.3 MB app partition of an ESP32-S3 sketch. The sketch build
-(`java tools/Tools.java sketches`, see [Arduino API](arduino-api.md)) does this for each sketch; by hand:
+| Package | Provided |
+|---------|----------|
+| `java.nio` | The buffers (`ByteBuffer`, `CharBuffer`, `IntBuffer`, `LongBuffer`, `ShortBuffer`, `FloatBuffer`, `DoubleBuffer`), `ByteOrder`, and `Charset` encoding and decoding |
+| `java.nio.file` | `Files`, `Path` and related types, built on `java.io` |
+| `java.math` | `BigInteger`, `BigDecimal`, `MathContext`, `RoundingMode` (Apache Harmony, unmodified; see [THIRD_PARTY.md](../THIRD_PARTY.md)) |
+| `java.time` | The `java.time` types (ThreeTen-Backport, renamed to the `java.time` packages, BSD-3-Clause) |
+| `java.beans`, `java.sql` | Property change support, and the `java.sql` types used by the PostgreSQL driver |
+| `javax.net`, `javax.net.ssl` | `SocketFactory`, `SSLSocket` and `SSLSocketFactory` over TLS 1.3 with TinyTLS (see [Networking](networking.md)) |
+| `javax.crypto` | `Mac` and `SecretKeyFactory` (PBKDF2 over HMAC) |
+| `javax.sound.sampled` | `AudioFormat`, `AudioSystem.getSourceDataLine` and `SourceDataLine`, which play PCM through an `AudioSink` (see [Hardware](hardware.md)) |
+
+## Embedding only the classes a program uses
+
+Devices embed only the classes a program reaches, not the whole library. The full library is about 1 MB of
+compiled classes, which is 76% of the 1.3 MB app partition of an ESP32-S3 sketch. The sketch build
+(`java tools/Tools.java sketches`, see [Build and flash](build-and-flash.md)) does this for each sketch.
+By hand:
 
 ```sh
 java tools/Tools.java classes --out build/classlib   # compile the library
@@ -22,65 +36,37 @@ java tools/Tools.java embed-app --classpath build/app --classpath build/classlib
     --entry MyProgram --namespace App -o MyProgram_classes.h
 ```
 
-`MyProgram_classes.h` defines `App::source()`; pass it to `vm.addClassSource()`. A
-`System.out`-only program needs no library classes at all, and a `MathApiTest`-sized program
-embeds 66 classes (611 KB of flash on ESP32-S3, against 998 KB for the full library).
-`--keep PREFIX` adds classes loaded by name at run time (`Class.forName`), such as the URL
-protocol handlers under `org/apache/harmony/luni/internal/net/www/protocol/`.
+`MyProgram_classes.h` defines `App::source()`; pass it to `vm.addClassSource()`. A program that only uses
+`System.out` needs no library classes at all. A program the size of `MathApiTest` embeds 66 classes (611 KB of
+flash on ESP32-S3, against 998 KB for the full library).
 
-Each class is in its own section, so a program that does not use a class does not link it: a
-sketch that only reads `kClassCount` is the same size with either header. The `.S` file is part
-of the TinyJVM library, so Arduino assembles it in every sketch that uses the library (about 0.7 s
-on a laptop).
+`--keep PREFIX` adds classes that are loaded by name at run time (`Class.forName`), such as the URL protocol
+handlers under `org/apache/harmony/luni/internal/net/www/protocol/`.
 
-Include one of these headers in one translation unit only, since the class tables are static.
+Each class is in its own section of the generated header, so a program that does not use a class does not
+link it. Include one of these headers in one translation unit only, because the class tables are static.
 
-`java.math` (`BigInteger`, `BigDecimal`, `MathContext`, `RoundingMode`) is the Apache Harmony
-implementation, vendored unmodified (see [THIRD_PARTY.md](../THIRD_PARTY.md)).
-
-Also covered now: most of `java.net` (`URI`, `URL` parsing, `URLEncoder`/`URLDecoder`,
-`Socket`, `ServerSocket`, `InetAddress` name resolution on the network backend, see [Networking](networking.md)), the `java.io` streams,
-`java.util` collections and `java.util.regex` (Harmony), `java.time` (ThreeTen-Backport,
-renamed to the `java.time` packages, BSD-3-Clause), and single-threaded `java.util.concurrent`
-classes. Plus `Objects`, `StringBuffer`, `Locale` (minimal) and the Java 8 interfaces.
+## Named time zones
 
 `java.time` loads the IANA time-zone data (about 110 KB of flash) only when a named zone such as
-`ZoneId.of("Europe/Paris")` is used. Enable it with `-DTJVM_WITH_TZDB` in the build flags. The older date classes
-(`java.util.Date`, `Calendar`, `TimeZone`, `java.text.SimpleDateFormat`) do not use `java.time`: they work with fixed
-offsets (UTC, `GMT`, `GMT+hh:mm`), and a named zone such as `Europe/Berlin` is GMT there (see
-[Potential improvements](improvements.md)).
-Loading the zone rules needs about 300 KB of live heap on a 64-bit host (measured; 384 KB runs
-the test). Objects are smaller on 32-bit ESP32, so the device figure should be lower, but that is
-not measured yet. Rule blobs are read from flash when first used. Fixed offsets (`ZoneOffset`, `UTC`)
-need no data.
+`ZoneId.of("Europe/Paris")` is used. Enable it with `-DTJVM_WITH_TZDB`. Loading the rules needs about 300 KB of
+live heap on a 64-bit host (measured; 384 KB runs the test). Fixed offsets (`ZoneOffset`, `UTC`) need no data.
+The older date classes map named zones to GMT (see [Potential improvements](improvements.md)).
 
-`java.util.stream` is an eager subset: `Stream` operations run over a list, and `Collectors` has
-`toList`, `toSet`, `toCollection`, `counting`, `joining` and `collectingAndThen`. Infinite streams are
-not supported. `java.lang.ref` references are strong (the collector never clears them).
+## Limits
 
-`String.format` covers `%s %S %d %x %X %o %f %e %E %c %b %h %n %%` and the date and time conversions
-`%t`/`%T` (`%tY %tm %td %tH %tM %tS %tL %tp %tB %tb %tA %ta %tF %tT %tD %tr %tj ...`, on `long`, `Date`,
-`Calendar` and `java.time` values), with width, precision, flags and argument indexes. `EnumSet` and
-`EnumMap` are provided. `java.util.Calendar` and `GregorianCalendar` are a subset over fixed offsets.
+- **Streams** (`Stream`) are lazy, so `Stream.iterate` and `Stream.generate` can be infinite when a short-circuiting
+  operation (`limit`, `findFirst`, `anyMatch`) ends them. `sorted` reads all its input first. `IntStream` is still eager
+  and finite. `Collectors` provides `toList`, `toSet`, `toMap`, `toCollection`, `counting`, `joining` and
+  `collectingAndThen`.
+- **References** (`java.lang.ref`) are strong: the collector never clears them, so code that relies on weak or
+  soft references being cleared under memory pressure does not behave as on the JDK.
+- **`String.format`** covers `%s %S %d %x %X %o %f %e %E %c %b %h %n %%` and the date and time conversions
+  `%t`/`%T` on `long`, `Date`, `Calendar` and `java.time` values, with width, precision, flags and argument indexes.
+- **`java.text`** has no `Collator` or `BreakIterator`.
+- **`java.util.Calendar` and `GregorianCalendar`** are a subset over fixed offsets.
+- **`java.nio`**: the typed buffer views (`asIntBuffer`, `asLongBuffer`, ...) are not provided; `asReadOnlyBuffer` is. File
+  channels come from `RandomAccessFile.getChannel()`. `FileChannel.open`, memory mapping, `transferTo`/`transferFrom` and
+  `truncate` are not provided.
 
-`java.text`: `Format`, `NumberFormat`, `DecimalFormat` (the usual patterns, percent, exponent, grouping,
-half-even rounding), `ChoiceFormat`, `MessageFormat` (numbers, dates and choices), `DateFormat` and
-`SimpleDateFormat` (formatting and parsing with the usual letters), `FieldPosition`, `ParsePosition` and
-`ParseException`. Not provided: `Collator`, `Normalizer`, `BreakIterator`, locale data other than US English.
-
-`java.nio`: the buffers `ByteBuffer`, `CharBuffer`, `IntBuffer`, `LongBuffer`, `ShortBuffer`, `FloatBuffer`
-and `DoubleBuffer` (the JDK 8 methods, typed accessors with byte order, read-only buffers), `ByteOrder`,
-and `Charset` encode and decode. Buffer views (`asIntBuffer`) and channels are not provided.
-
-`java.io` files: `File`, `FileInputStream`, `FileOutputStream`, `RandomAccessFile`, `FileReader` and
-`FileWriter`, through the installed `FileSystem` (the POSIX one on hosts; a device installs its SD or flash
-filesystem with `TinyJVM::setFileSystem`). `java.nio.file` is not provided.
-
-`NavigableMap` and `NavigableSet` are provided for `TreeMap` and `TreeSet`; the range views they return are copies.
-
-`javax.net.ssl` (`SSLSocket`, `SSLSocketFactory`) connects over TLS 1.3 with TinyTLS (see
-[TLS](tls.md) below). `javax.sound.sampled` (`AudioFormat`, `AudioSystem.getSourceDataLine`,
-`SourceDataLine`) plays PCM through an `AudioSink` (see [Audio](audio.md) below).
-
-Not in the library yet: HTTP connections (`URL.openConnection`), `java.nio.file`, executors and
-locks in `java.util.concurrent`, serialization, and the `Collator`/`Normalizer` parts of `java.text`.
+Open items and their plans are listed in [Potential improvements](improvements.md).

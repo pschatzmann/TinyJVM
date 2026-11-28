@@ -1,6 +1,6 @@
 // Blinks the on-board LED from Java code (Blink.java), written against the Arduino API that
 // the Java side provides (arduino.Arduino). The Java classes (Blink.java) are compiled and embedded
-// by java tools/Tools.java sketches HelloJava, which writes JavaClasses.h to examples/HelloJava/build (see docs/arduino-api.md).
+// by java tools/Tools.java sketches HelloJava, which writes JavaClasses.h to examples/HelloJava/build (see docs/hardware.md).
 #include <TinyJVM.h>
 #include "JavaClasses.h"
 

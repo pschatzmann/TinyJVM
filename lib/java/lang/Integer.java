@@ -207,4 +207,16 @@ public final class Integer extends Number implements Comparable<Integer> {
         int magnitude = Integer.parseInt(digits, radix);
         return Integer.valueOf(negative ? -magnitude : magnitude);
     }
+    // Java 8: the binary operators for stream reductions.
+    public static int sum(int a, int b) {
+        return a + b;
+    }
+
+    public static int max(int a, int b) {
+        return Math.max(a, b);
+    }
+
+    public static int min(int a, int b) {
+        return Math.min(a, b);
+    }
 }

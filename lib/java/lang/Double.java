@@ -67,4 +67,16 @@ public final class Double extends Number implements Comparable<Double> {
     }
 
     public int compareTo(Double other) { return compare(value, other.value); }
+    // Java 8: the binary operators for stream reductions.
+    public static double sum(double a, double b) {
+        return a + b;
+    }
+
+    public static double max(double a, double b) {
+        return Math.max(a, b);
+    }
+
+    public static double min(double a, double b) {
+        return Math.min(a, b);
+    }
 }

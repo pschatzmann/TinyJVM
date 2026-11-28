@@ -18,8 +18,8 @@ Build and run the demo (an SDL window; needs TinyGPU, which CMake fetches unless
 checkout, and a local TinyFonts checkout):
 
 ```sh
-cmake -DTJVM_UI_DESKTOP=ON -DTJVM_TGPU_DIR=/path/TinyGPU -DTJVM_TINYFONTS_DIR=/path/TinyFonts ..
-cmake --build . --target tjvm_ui
+cmake -S . -B build -DTJVM_UI_DESKTOP=ON -DTJVM_TGPU_DIR=/path/TinyGPU -DTJVM_TINYFONTS_DIR=/path/TinyFonts
+cmake --build build --target tjvm_ui
 javac --release 8 -cp build/test/classes -d build/test/classes examples/UiDemo/Showcase4.java
 TJVM_CLASSES=build/test/classes TJVM_MAIN=Showcase4 build/examples/UiDemo/tjvm_ui
 ```

@@ -14,7 +14,7 @@ ctest --test-dir build --output-on-failure
   expected output written by hand).
 - Java behaviour tests added with the library changes: `DateFormatTest` (formatting, parsing and calendar arithmetic at
   fixed offsets), `SecureRandomTest` (the entropy source), `SocketOptionsTest` (options and the listen backlog), and
-  `NetFixTest`; their expected output is the JDK's.
+  `NetFixTest`, and `StreamInfiniteTest` (lazy and infinite streams); their expected output is the JDK's.
 - `tjvm_unit` checks the PSRAM arena (allocation, coalescing, exhaustion), modified UTF-8, descriptor parsing and the GC,
   and the class-tree root of `FileClassSource`.
 - `tjvm_net_arduino` (`net.arduino`) checks the Arduino network backend (`-DTJVM_NET_ARDUINO`) with mock WiFi-style
@@ -39,13 +39,13 @@ ctest --test-dir build --output-on-failure
   The expected outputs are from the reference JDK running the same code with the same jars.
 
   Gson (POJO serialization and deserialization) runs. Jackson is covered by jackson-core (the streaming API) and
-  by `JacksonDatabindTest` (databind with annotations, generics and the tree model); the XML module is not covered. The `Thread` API is supported (see [Threads](threads.md)), so NanoHTTPD's
+  by `JacksonDatabindTest` (databind with annotations, generics and the tree model); the XML module is not covered. The `Thread` API is supported (see [Threads](supported-java.md)), so NanoHTTPD's
   `start()` server runs on green threads too.
 
   Apache Commons and Guava: `IoTest`, `IoStreamTest`, `IoFilesTest`, `CsvTest` and `CsvPrinterTest` (commons-io and
   commons-csv), and `GuavaCollectTest`, `GuavaStringTest`, `GuavaBaseTest`, `GuavaHashTest` and
   `GuavaCacheTest` (Guava). The full list of libraries and their status is in
-  [Tested libraries](tested-libraries.md).
+  [Tested libraries](supported-java.md).
 
   The JDK classes these needed were added to the class library: `java.util.stream.BaseStream` (`Stream`
   extends it), `BufferedReader.lines()`, `Stream.forEachOrdered`, `Iterable.spliterator()`,

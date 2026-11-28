@@ -33,15 +33,16 @@ card, or a device class-path mechanism, would avoid the flash cost.
 
 - `java.util.HashMap` iteration order differs from the JDK for maps with many keys that share their low bits
   (see [Supported Java](supported-java.md)).
-- `java.text.Normalizer` handles only ASCII text, so a non-ASCII SCRAM password fails (see [Tested libraries](tested-libraries.md)).
+- `java.text.Normalizer` handles only ASCII text, so a non-ASCII SCRAM password fails (see [Tested libraries](supported-java.md)).
 - The Arduino network backend applies no socket options, and binds the wildcard address only (see
   [Networking](networking.md)).
 
 ## Build and test
 
-- The desktop GUI (`tjvm_ui`) has not been built in the current environment (TinyGPU and SDL2 are not installed).
-- The ESP32 and RP2040 builds of the sketches are not run in every environment; the examples are checked on the
-  SAMD core only.
+- The desktop GUI (`tjvm_ui`, option `TJVM_UI_DESKTOP`, off by default) has not been built here: it needs a TinyGPU
+  checkout (`TJVM_TGPU_DIR`).
+- Hardware: the sketches compile for the boards in [Build and flash](build-and-flash.md), but the ESP32 (WiFi, PSRAM),
+  RP2040 and flashing paths have not been run on a board. The host tests do not cover board behavior.
 
 ## Newer class-file versions (Java 17 and 21)
 
