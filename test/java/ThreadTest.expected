@@ -1,0 +1,11 @@
+main
+worker alive before start: false
+result 42 alive after join: false
+counter 4000
+consumed 01234
+order [fast, slow]
+sleep interrupted
+sleeper done false
+timed join alive true
+long interrupted
+end

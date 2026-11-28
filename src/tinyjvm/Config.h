@@ -1,0 +1,134 @@
+// TinyJVM configuration and platform hooks.
+//
+// Every tunable can be overridden by defining the macro before including
+// TinyJVM.h, e.g. -DTJVM_HEAP_BYTES=(512*1024) in platformio.ini.
+#pragma once
+
+#include <stddef.h>
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+#include <chrono>
+
+#if !defined(ARDUINO)
+#include <unistd.h>
+#endif
+
+#if defined(ARDUINO)
+#include <Arduino.h>
+#endif
+
+// PSRAM targets. Detection happens after Arduino.h so board macros are known.
+//   ESP32 family: any ESP32 build (psramFound() decides at runtime).
+//   RP2350:       arduino-pico defines RP2350_PSRAM_CS for boards with PSRAM.
+#if defined(ESP32) || defined(ESP_PLATFORM)
+#define TJVM_PSRAM_ESP32 1
+#endif
+#if defined(ARDUINO_ARCH_RP2040) && defined(RP2350_PSRAM_CS)
+#define TJVM_PSRAM_PICO 1
+#endif
+#if defined(TJVM_PSRAM_ESP32) || defined(TJVM_PSRAM_PICO)
+#define TJVM_PSRAM_TARGET 1
+#endif
+
+// Operand/local stack shared by all frames, in 32-bit slots.
+#ifndef TJVM_STACK_SLOTS
+#define TJVM_STACK_SLOTS 2048
+#endif
+
+// Maximum nesting of interpreted/native calls (each level uses C stack).
+// Green threads: the value stack of each thread created with Thread.start(), and the
+// number of backward branches and calls a thread runs before the scheduler may switch.
+#ifndef TJVM_THREAD_STACK_SLOTS
+#define TJVM_THREAD_STACK_SLOTS 512
+#endif
+// Arrays of at least this many payload bytes (other than char[]) can be swapped out to files
+// when array swapping is enabled with VM::setArraySwap().
+#ifndef TJVM_LARGE_ARRAY_BYTES
+#define TJVM_LARGE_ARRAY_BYTES 4096
+#endif
+
+#ifndef TJVM_TIME_SLICE
+#define TJVM_TIME_SLICE 2000
+#endif
+
+#ifndef TJVM_MAX_CALL_DEPTH
+// Devices keep the call depth small (each frame takes RAM). Host builds have memory to spare, and the
+// regex engine recurses once per character of its input, so they allow much deeper calls.
+#if defined(__unix__) || defined(__APPLE__)
+#define TJVM_MAX_CALL_DEPTH 2048
+#else
+#define TJVM_MAX_CALL_DEPTH 48
+#endif
+#endif
+
+// Object heap limit (payload + headers). Objects go to PSRAM when available
+// (see Psram.h); the default is larger on PSRAM-capable targets.
+#ifndef TJVM_HEAP_BYTES
+// A desktop build (TJVM_DESKTOP) has the memory of a host, like the PSRAM targets.
+#if defined(TJVM_PSRAM_TARGET) || defined(TJVM_DESKTOP)
+#define TJVM_HEAP_BYTES (4u * 1024u * 1024u)
+#else
+#define TJVM_HEAP_BYTES (256u * 1024u)
+#endif
+#endif
+
+// Bytes of heap that may be allocated between two collections (minimum).
+#ifndef TJVM_GC_MIN_STEP
+#define TJVM_GC_MIN_STEP (16u * 1024u)
+#endif
+
+namespace TinyJVM {
+
+typedef void* (*AllocFn)(size_t bytes);
+typedef void (*FreeFn)(void* p);
+typedef void (*OutputFn)(const char* s, size_t n);
+typedef uint32_t (*MillisFn)(void);
+typedef void (*DelayFn)(uint32_t ms);
+
+inline void defaultOutput(const char* s, size_t n) {
+#if defined(ARDUINO)
+  Serial.write(reinterpret_cast<const uint8_t*>(s), n);
+#else
+  fwrite(s, 1, n, stdout);
+#endif
+}
+
+// Wall-clock milliseconds since 1970 for System.currentTimeMillis(). Host builds use the system
+// clock. A device has no real-time clock unless the sketch sets one, so it returns the time
+// since boot, as millis() does.
+inline int64_t defaultWallMillis() {
+#if defined(ARDUINO)
+  return static_cast<int64_t>(millis());
+#else
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::system_clock::now().time_since_epoch())
+      .count();
+#endif
+}
+
+inline uint32_t defaultMillis() {
+#if defined(ARDUINO)
+  return millis();
+#else
+  // Wall-clock time: sleeping threads must see time pass (CPU time does not advance).
+  static const auto start = std::chrono::steady_clock::now();
+  return static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                   std::chrono::steady_clock::now() - start)
+                                   .count());
+#endif
+}
+
+inline void defaultDelay(uint32_t ms) {
+#if defined(ARDUINO)
+  delay(ms);
+#else
+  usleep(static_cast<useconds_t>(ms) * 1000u);
+#endif
+}
+
+}  // namespace TinyJVM

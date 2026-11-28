@@ -1,0 +1,6 @@
+DEBUG probe.app - debug 1
+INFO probe.app - info a and 2
+WARN probe.app - warn line
+ERROR probe.app - error line
+provider LoggerContext
+done

@@ -1,0 +1,23 @@
+World|Hello||
+4 8 -1 -1
+7 8 0 -1
+8 4 10 2
+true true true false
+-1 1 -1 0
+true false
+0 1
+[trim me]
+MIXED CASE mixed case
+bonono bANANa -a-a-a-
+contains true false
+4 abc
+1 1
+x-y-z p/q
+5 s stack tac
+6 98
+true false true
+2.5 1.0 121
+ok bc
+é-bytes
+substring out of range
+bad range

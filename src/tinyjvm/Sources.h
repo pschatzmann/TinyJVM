@@ -1,0 +1,150 @@
+// Class sources: where the VM looks for .class files that are not yet loaded.
+//
+//   ArrayClassSource     - classes compiled into the sketch (PROGMEM arrays)
+//   CallbackClassSource  - any user function, e.g. an HTTP download
+//   FileClassSource<FS>  - any Arduino filesystem (SD, LittleFS, SPIFFS, ...)
+#pragma once
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "Types.h"
+
+namespace TinyJVM {
+
+// Bytes of a class file. When `owned` is true the VM frees `data` with free().
+struct ClassBytes {
+  const uint8_t* data;
+  size_t len;
+  bool owned;
+};
+
+class ClassSource {
+ public:
+  virtual ~ClassSource() {}
+  // `name` is the internal name, e.g. "com/example/Blink".
+  virtual bool fetch(const char* name, ClassBytes& out) = 0;
+  // A resource of the source, such as "META-INF/services/x" (no leading '/'). Sources without
+  // resources return false.
+  virtual bool fetchResource(const char* path, ClassBytes& out) {
+    (void)path;
+    (void)out;
+    return false;
+  }
+};
+
+// Serves class files from memory. The buffers must outlive the VM.
+class ArrayClassSource : public ClassSource {
+ public:
+  struct Entry {
+    const char* name;  // internal name
+    const uint8_t* data;
+    size_t len;
+  };
+
+  ArrayClassSource() : count_(0), entries_(nullptr) {}
+  ArrayClassSource(const Entry* entries, size_t count)
+      : count_(count), entries_(entries) {}
+
+  bool fetch(const char* name, ClassBytes& out) override {
+    for (size_t i = 0; i < count_; i++) {
+      if (strcmp(entries_[i].name, name) == 0) {
+        out.data = entries_[i].data;
+        out.len = entries_[i].len;
+        out.owned = false;
+        return true;
+      }
+    }
+    return false;
+  }
+
+ private:
+  size_t count_;
+  const Entry* entries_;
+};
+
+// Delegates to a plain function. The function must allocate `out.data` with
+// malloc() and set out.owned = true, or return false.
+class CallbackClassSource : public ClassSource {
+ public:
+  typedef bool (*FetchFn)(void* ctx, const char* name, ClassBytes& out);
+
+  CallbackClassSource(FetchFn fn, void* ctx) : fn_(fn), ctx_(ctx) {}
+
+  bool fetch(const char* name, ClassBytes& out) override {
+    return fn_ ? fn_(ctx_, name, out) : false;
+  }
+
+ private:
+  FetchFn fn_;
+  void* ctx_;
+};
+
+// Loads "<root><internal name>.class" from a filesystem object FS whose open(path) returns a file with size(),
+// read(buf, n), close() and bool conversion. Works with SD, SDFS, LittleFS, SPIFFS and similar libraries.
+//
+// The root is the directory of the class tree, the layout the build tools produce (bin/classes on the host, and
+// the same folder copied to the card): java/lang/Integer.class is found at "<root>java/lang/Integer.class".
+// The default root is /classes/. A root without the trailing '/' gets one.
+template <typename FS>
+class FileClassSource : public ClassSource {
+ public:
+  static constexpr const char* kDefaultRoot = "/classes/";
+
+  FileClassSource(FS& fs, const char* root = kDefaultRoot) : fs_(fs) {
+    size_t n = strlen(root);
+    if (n > sizeof(dir_) - 2) n = sizeof(dir_) - 2;
+    memcpy(dir_, root, n);
+    if (n == 0 || dir_[n - 1] != '/') dir_[n++] = '/';
+    dir_[n] = '\0';
+  }
+
+  bool fetch(const char* name, ClassBytes& out) override {
+    char path[160];
+    if (strlen(dir_) + strlen(name) + 8 > sizeof(path)) return false;
+    snprintf(path, sizeof(path), "%s%s.class", dir_, name);
+    return load(path, out);
+  }
+
+  bool fetchResource(const char* resource, ClassBytes& out) override {
+    char path[160];
+    if (strlen(dir_) + strlen(resource) + 1 > sizeof(path)) return false;
+    snprintf(path, sizeof(path), "%s%s", dir_, resource);
+    return load(path, out);
+  }
+
+ private:
+  bool load(const char* path, ClassBytes& out) {
+    auto file = fs_.open(path);
+    if (!file) return false;
+    size_t size = static_cast<size_t>(file.size());
+    uint8_t* buf = static_cast<uint8_t*>(malloc(size ? size : 1));
+    if (!buf) {
+      file.close();
+      return false;
+    }
+    size_t got = 0;
+    while (got < size) {
+      // Arduino's File::read() returns an int: -1 on error, 0 at the end. Test it as signed,
+      // before any conversion to size_t (which would turn -1 into a huge count).
+      int n = file.read(buf + got, size - got);
+      if (n <= 0) break;
+      got += static_cast<size_t>(n);
+    }
+    file.close();
+    if (got != size) {
+      free(buf);
+      return false;
+    }
+    out.data = buf;
+    out.len = size;
+    out.owned = true;
+    return true;
+  }
+
+  FS& fs_;
+  char dir_[96];
+};
+
+}  // namespace TinyJVM

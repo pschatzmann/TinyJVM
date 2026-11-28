@@ -1,0 +1,16 @@
+true ByteOrderMark[UTF-8: 0xEF,0xBB,0xBF] hi
+false ok
+chars as bytes
+reader to stream
+writer out
+UTF-16LE 2
+counted 7
+3 tes 13
+tee tee NullOutputStream
+23 23
+[first line, second line]
+true 46 23
+3
+[copy.txt, data.bin, sub/note.txt]
+true 2 KB
+removed false

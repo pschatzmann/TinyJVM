@@ -1,0 +1,7 @@
+connected true
+row 1 hi
+row 2 there
+prepared 42 prepared
+error 42P01 ERROR: relation "no_such_table" does not exist
+  Position: 15
+closed true

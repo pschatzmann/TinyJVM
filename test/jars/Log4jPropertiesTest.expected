@@ -1,0 +1,4 @@
+INFO props.app - info a and 2
+WARN props.app - warn line
+ERROR props.quiet - quiet error
+done

@@ -1,0 +1,13 @@
+{"id":42,"items":[{"quantity":3,"price":1.5,"available":true,"color":"RED","item_name":"pen"},{"quantity":1,"price":12.25,"available":false,"color":"GREEN","item_name":"book"}],"counts":{"pen":3,"book":1}}
+id 42 items 2 first pen color GREEN counts {pen=3, book=1}
+typed list: cup 2 GREEN
+tree: deep size 3
+pretty:
+{
+  "quantity" : 1,
+  "price" : 2.0,
+  "available" : true,
+  "color" : null,
+  "item_name" : "x"
+}
+error: JsonParseException

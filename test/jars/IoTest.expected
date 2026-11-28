@@ -1,0 +1,12 @@
+report.csv
+archive.tar gz
+a/b/ /x/y/
+/a/c/d.txt
+null dir/sub/f
+true false
+17 hello, commons-io
+line one
+written true
+19 chars in, chars out
+a
+00000000 48 69 21 00                                     Hi!.

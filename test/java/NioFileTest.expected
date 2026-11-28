@@ -1,0 +1,20 @@
+a/b/c.txt c.txt a/b 3 b
+/x/y/w null /
+a/b/c/d /abs
+true true ../../x a/b
+true false
+18 true 18
+[line one, line two]
+[written, +appended]
+18
+exists FileAlreadyExistsException
+false true
+no such file
+false true
+[sub]
+[, sub, sub/data.txt, sub/deeper, sub/more.txt]
+[dir , dir sub, dir sub/deeper, file sub/data.txt 18, file sub/more.txt 18]
+size 10 pos 10
+3 456 7
+0 0
+removed false

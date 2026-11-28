@@ -1,0 +1,14 @@
+too deep: 3 code=3
+finally runs
+1
+handler: bad state
+finally runs
+2
+rethrowing
+outer got wrapped
+inner finally
+caught inner
+index error
+throwable: custom error
+caught 3
+end

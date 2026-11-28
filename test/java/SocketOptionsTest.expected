@@ -1,0 +1,5 @@
+bound 127.0.0.1 port set true
+nodelay true keepalive true linger 5 reuse true
+read 4 ping
+peer 127.0.0.1
+done

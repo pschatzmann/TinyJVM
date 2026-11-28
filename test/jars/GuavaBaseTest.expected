@@ -1,0 +1,9 @@
+true v fallback false
+null v!
+Point{x=1, y=2} true 1058
+true false 1112
+IAE bad value 42
+NPE missing thing
+IOOBE index (5) must be less than size (3)
+state ok
+VE math is broken

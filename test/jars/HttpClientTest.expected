@@ -1,0 +1,6 @@
+GET 200 OK
+header tjvm
+body hello from /hello?x=1
+POST 200 24
+body echo:name=tiny&lang=java
+done

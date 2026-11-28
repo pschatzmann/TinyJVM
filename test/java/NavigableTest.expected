@@ -1,0 +1,18 @@
+10 null 20
+20 20 null
+20 30 null
+30 null 20
+30=v30
+40=v40
+10=v10 v40
+[10, 20, 30] [10, 20]
+[30, 40] [20, 30, 40]
+[20, 30, 40]
+[40, 30, 20, 10] [40, 30, 20, 10]
+[10, 20, 30, 40]
+10 3 40 2
+apple fig kiwi pear
+[apple, fig] [kiwi, pear]
+[fig, kiwi, pear] [pear, kiwi, fig, apple]
+apple pear 2
+c c c

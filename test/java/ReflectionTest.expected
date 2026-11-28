@@ -1,0 +1,31 @@
+CONST java.lang.String public static final
+big long protected
+count int public
+counter int static
+label java.lang.String private
+add int 2 public
+fail void 0 public
+getLabel java.lang.String 0 public
+greet java.lang.String 1 public static
+half double 1 private
+main void 1 public static
+widen long 2 public
+7 seven
+42 42
+seven String
+changed
+5
+9
+const
+5
+hello world
+4.5
+7
+11 eleven
+x
+target java.lang.IllegalStateException boom
+arguments rejected
+no method
+no field
+public int ReflectionTest.add(int,int)
+ReflectionTest add

@@ -1,0 +1,8 @@
+WARN false 200
+true CUSTOM
+hello big 42
+100% done ok
+plain
+AUDIT true
+ann true {user=ann}
+null true

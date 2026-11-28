@@ -1,0 +1,9 @@
+root enabled for info: true
+debug enabled: false
+INFO test.app - info a and 2
+WARN test.app - warn line
+ERROR test.app - error line
+WARN test.app - plain text
+ERROR test.quiet - quiet error
+appenders: [STDOUT]
+done

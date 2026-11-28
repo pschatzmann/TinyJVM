@@ -1,0 +1,23 @@
+false true true false
+data.txt fileio-test-dir false
+fileio-test-dir/data.txt a/b /
+true true 12
+12
+hello|world|
+line: hello
+line: world
+line: more text
+12345678 -2 tj
+16 21
+86 3 6
+true false 0
+true false
+[data.txt, moved.bin]
+true
+true true
+not found
+bad mode
+true -1 q
+true false
+-1 0
+false

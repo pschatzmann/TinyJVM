@@ -1,0 +1,6 @@
+picture 64x48 YUV420J planes 64x48 sum 637952
+idr bytes 1306 checksum 1220290607
+[WARN]	. (:0):	Illegal value of idr = true when sliceType != I
+p bytes 473 checksum -1356161574
+copy equals true compatible true
+filled sum 589824

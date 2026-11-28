@@ -1,0 +1,25 @@
+java.nio.HeapByteBuffer[pos=0 lim=16 cap=16]
+7 9 1 4
+java.nio.HeapByteBuffer[pos=0 lim=7 cap=16]
+16909060 -2 7 false
+LITTLE_ENDIAN 13 10 168496141
+1234567890123 LITTLE_ENDIAN
+java.nio.HeapByteBuffer[pos=0 lim=4 cap=4] 3 2
+2 4 false
+true true
+-1
+java.nio.HeapByteBuffer[pos=3 lim=6 cap=6] 20 30
+read-only
+true false
+underflow
+bad position
+java.nio.HeapIntBuffer[pos=0 lim=2 cap=4] 5 6
+2 8
+1 300
+-2.25 -1
+2.5 1
+hello world 11 o world
+abcd 4
+6
+héllo
+3

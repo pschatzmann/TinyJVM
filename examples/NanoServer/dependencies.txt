@@ -1,0 +1,3 @@
+# Jars the sketch needs: name|Maven path|SHA-1. The build tool downloads them, checks the SHA-1 and compiles
+# against them; their classes are embedded with the sketch like the classes of lib/java.
+nanohttpd-2.3.1.jar|org/nanohttpd/nanohttpd/2.3.1|a8d54d1ca554a77f377eff6bf9e16ca8383c8f6c

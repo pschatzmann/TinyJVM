@@ -1,0 +1,32 @@
+5 [parse, HTTP, Response, 2, Go]
+hELLO wORLD 42 tiny
+**core** line|
+3 true
+the dog ran
+[a, b, c] defg
+4 inter
+true true null
+file a b|
+efabcd aZZdef
+[5, 6, 7] {2,1}
+[5, 4, 3, 2, 1] [4, 3]
+[x, y, z] 1
+MEDIUM false
+[SMALL, MEDIUM, LARGE] [SMALL, MEDIUM, LARGE]
+Map.Entry java.lang
+true 0
+7 false \u0041
+true 1 true
+second 7 9
+[10..20] true true 20 [15..20]
+(answer,42) answer (1,two,3.0)
+true true LangFullTest.Point[x=1,y=2,label=a]
+-1
+23312
+3/4 3.25
+tab\there \"q\" a
+b
+&lt;a &amp; b&gt; "x,y"
+Hello World TJV
+validate value 3 too small
+validate name required

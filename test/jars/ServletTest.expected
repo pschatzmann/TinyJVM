@@ -1,0 +1,15 @@
+servlet hello 
+GET /hello -> 200
+  Content-Type: text/plain
+  X-Servlet: hello
+  body Hello, world!
+GET /hello -> 200
+  Content-Type: text/plain
+  X-Servlet: hello
+  body Hello, TinyJVM!
+POST /hello -> 201
+  Content-Type: text/plain
+  body posted: a=1 b=two
+PUT /hello -> 405 HTTP method PUT is not supported by this URL
+  body 
+destroyed

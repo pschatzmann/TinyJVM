@@ -1,0 +1,14 @@
+bound 127.0.0.1 port>0 true
+local true false
+wildcard 0.0.0.0
+mime lines 2 first 76
+mime roundtrip true
+basic aGVsbG8=
+mime dirty hello
+basic dirty java.lang.IllegalArgumentException
+31 -16 8 7
+4294967295 0 127
+decode bad java.lang.NumberFormatException
+decode sign java.lang.NumberFormatException
+abc
+normalize ascii ok

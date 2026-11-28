@@ -1,0 +1,7 @@
+[name, qty, price]
+bolt | 10 | 0.25 | 3
+nut, hex | 250 | 0.05 | 3
+quote "here" | 1 | 9.99 | 3
+total qty 261
+3
+2

@@ -1,0 +1,8 @@
+package java.net;
+
+import java.io.IOException;
+
+public class UnknownHostException extends IOException {
+    public UnknownHostException() { super(); }
+    public UnknownHostException(String message) { super(message); }
+}

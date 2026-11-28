@@ -1,0 +1,18 @@
+{"shop_name":"corner","size":"LARGE","items":[{"id":1,"taxed":true,"codes":[10,20]},{"id":2,"taxed":false,"codes":[]}],"prices":{"cake":4.0,"tea":2.5}}
+corner LARGE 2 20 {cake=4.0, tea=2.5}
+typed [{a=1}, {b=2, c=3}] 3
+null [1,null,3]
+{"id":5,"taxed":false,"codes":[]}
+{
+  "id": 7,
+  "taxed": true,
+  "codes": [
+    1
+  ]
+}
+5 -4 2.5
+"12.05" 307
+{"k":3,"list":["a",false]}
+n 12
+s txt
+syntax error
