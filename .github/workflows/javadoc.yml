@@ -1,0 +1,46 @@
+# Generates the javadoc of the public library packages and publishes it to GitHub Pages on every push to main.
+# The site is served from the Pages source "GitHub Actions" (Settings > Pages).
+name: javadoc
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Generate the API documentation
+        run: |
+          # The public packages of the class library (the Harmony helpers they use come in through -sourcepath).
+          FILES=$(find lib/java/lang lib/java/util lib/java/io lib/java/net lib/java/text lib/java/security -name '*.java')
+          javadoc -source 8 -quiet -Xdoclint:none -encoding UTF-8 -sourcepath lib/java -d site/api $FILES
+          echo '<meta http-equiv="refresh" content="0; url=api/index.html">' > site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

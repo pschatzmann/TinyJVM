@@ -69,6 +69,13 @@ Each chapter is in [docs/](docs/):
 - [Audio](docs/audio.md) - `javax.sound.sampled` output
 - [Layout](docs/layout.md) - Source layout of the repository
 
+## Sponsor Me
+
+This software is totally free, but you can make me happy by rewarding me with a treat
+
+- [Buy me a coffee](https://www.buymeacoffee.com/philschatzh)
+- [Paypal me](https://paypal.me/pschatzmann?country.x=CH&locale.x=en_US)
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE) (third-party attribution) and [THIRD_PARTY.md](THIRD_PARTY.md).
