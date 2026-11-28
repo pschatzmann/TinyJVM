@@ -49,7 +49,6 @@ safety and reuse matter more than raw speed.
 
 Each chapter is in [docs/](docs/):
 
-- [Potential improvements](docs/improvements.md) - Known limits and the changes that would address them
 - [Loading classes](docs/loading-classes.md) - Embedding classes, class sources, SD card and JAR archives
 - [Native methods](docs/native-methods.md) - Binding C++ functions to Java `native` methods
 - [Memory](docs/memory.md) - Where classes, bytecode and objects live
@@ -69,6 +68,7 @@ Each chapter is in [docs/](docs/):
 - [TLS](docs/tls.md) - TLS with TinyTLS
 - [Audio](docs/audio.md) - `javax.sound.sampled` output
 - [Layout](docs/layout.md) - Source layout of the repository
+- [Potential improvements](docs/improvements.md) - Known limits and the changes that would address them
 
 ## Sponsor Me
 
