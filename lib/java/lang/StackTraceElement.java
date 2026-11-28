@@ -2,6 +2,9 @@ package java.lang;
 
 // One frame of a stack trace (java.lang.StackTraceElement). The VM keeps no frames, so traces are empty and
 // this class is only the type of their elements.
+/**
+ * One frame of a stack trace: the class, method, file and line where an exception was created.
+ */
 public final class StackTraceElement implements java.io.Serializable {
     private final String declaringClass;
     private final String methodName;

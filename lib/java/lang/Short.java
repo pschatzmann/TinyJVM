@@ -1,5 +1,8 @@
 package java.lang;
 
+/**
+ * Wrapper for a short value, with parsing and conversion methods.
+ */
 public final class Short extends Number implements Comparable<Short> {
     public static final short MIN_VALUE = -32768;
     public static final short MAX_VALUE = 32767;

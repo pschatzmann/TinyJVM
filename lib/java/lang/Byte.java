@@ -1,5 +1,8 @@
 package java.lang;
 
+/**
+ * Wrapper for a byte value, with parsing and conversion methods.
+ */
 public final class Byte extends Number implements Comparable<Byte> {
     public static final byte MIN_VALUE = -128;
     public static final byte MAX_VALUE = 127;

@@ -4,6 +4,9 @@ import java.util.function.IntBinaryOperator;
 import java.util.function.IntUnaryOperator;
 
 // Single-threaded: the VM runs one thread, so plain fields have the atomic semantics.
+/**
+ * An int value that can be updated atomically.
+ */
 public class AtomicInteger extends Number {
     private int value;
 

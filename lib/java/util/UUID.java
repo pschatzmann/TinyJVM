@@ -1,6 +1,9 @@
 package java.util;
 
 // A 128-bit identifier in the textual form 8-4-4-4-12 (RFC 4122). Random ids use java.util.Random.
+/**
+ * A 128-bit universally unique identifier, with its string form and random generation.
+ */
 public final class UUID implements Comparable<UUID> {
     private final long mostSigBits;
     private final long leastSigBits;

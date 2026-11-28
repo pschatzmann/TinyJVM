@@ -4,6 +4,9 @@ import java.math.BigInteger;
 
 // The message digests of MessageDigest: MD5, SHA-1, SHA-256 and SHA-512, computed over the whole message. The
 // round constants are the roots of the first primes, computed exactly (the standard's definition) with BigInteger.
+/**
+ * Internal computation of message digests and the block and digest sizes of hash algorithms.
+ */
 public final class Hashes {
     // Used by MessageDigest and javax.crypto.Mac (not part of the JDK API).
     private Hashes() {

@@ -1,5 +1,8 @@
 package java.util;
 
+/**
+ * A calendar with the Gregorian rules for the date, using a fixed time zone offset.
+ */
 public class GregorianCalendar extends Calendar {
     public static final int BC = 0;
     public static final int AD = 1;

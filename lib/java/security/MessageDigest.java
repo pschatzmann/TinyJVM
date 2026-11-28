@@ -2,6 +2,9 @@ package java.security;
 
 // A message digest (java.security.MessageDigest): MD5, SHA-1, SHA-256 and SHA-512. The input is collected and the
 // digest is computed when it is taken (see Hashes).
+/**
+ * Computes a message digest, such as SHA-256, of data.
+ */
 public class MessageDigest {
     private final String algorithm;
     private byte[] input = new byte[0];

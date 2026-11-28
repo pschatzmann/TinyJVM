@@ -1,6 +1,9 @@
 package java.util;
 
 // A set of enum constants, stored as a bit per ordinal.
+/**
+ * A set of the constants of one enum type, stored as bit flags.
+ */
 public class EnumSet<E extends Enum<E>> extends AbstractSet<E> {
     final Class<E> elementType;
     final E[] universe;

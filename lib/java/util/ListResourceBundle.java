@@ -1,5 +1,8 @@
 package java.util;
 
+/**
+ * A resource bundle whose resources are defined in code, as a list of key-value pairs.
+ */
 public abstract class ListResourceBundle extends ResourceBundle {
     private Map<String, Object> lookup;
 

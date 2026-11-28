@@ -2,6 +2,9 @@ package java.lang.invoke;
 
 // Method handles of the methods of a class (java.lang.invoke.MethodHandles). The lookups find public and
 // non-public methods alike: the VM does not check access.
+/**
+ * Factory methods that create method handles and look up methods, fields and constructors.
+ */
 public class MethodHandles {
     private MethodHandles() {
     }

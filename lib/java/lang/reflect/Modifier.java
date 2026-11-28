@@ -1,5 +1,8 @@
 package java.lang.reflect;
 
+/**
+ * Decodes the access and other modifiers of classes and members, such as public, static and final.
+ */
 public class Modifier {
     public static final int PUBLIC = 0x00000001;
     public static final int PRIVATE = 0x00000002;

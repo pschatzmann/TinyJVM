@@ -1,6 +1,9 @@
 package java.util.concurrent.atomic;
 
 // Single-threaded: the VM runs one thread, so plain array elements have the atomic semantics.
+/**
+ * An int array whose elements can be read and updated atomically.
+ */
 public class AtomicIntegerArray {
     private final int[] array;
 

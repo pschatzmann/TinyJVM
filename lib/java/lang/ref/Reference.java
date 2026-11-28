@@ -4,6 +4,9 @@ package java.lang.ref;
 // referent is held strongly and is never cleared by the collector. Code that
 // depends on references being cleared under memory pressure will see the
 // referent stay reachable.
+/**
+ * Abstract base of the reference classes (weak, soft and phantom references).
+ */
 public abstract class Reference<T> {
     private T referent;
 

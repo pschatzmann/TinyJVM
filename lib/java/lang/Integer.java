@@ -1,5 +1,8 @@
 package java.lang;
 
+/**
+ * Wrapper for an int value, with parsing, formatting and bit operations.
+ */
 public final class Integer extends Number implements Comparable<Integer> {
     public static final Class<Integer> TYPE = (Class<Integer>) Primitives.of("int");
 

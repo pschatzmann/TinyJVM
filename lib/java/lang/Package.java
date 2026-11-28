@@ -1,6 +1,9 @@
 package java.lang;
 
 // A package of classes (java.lang.Package). The VM has no manifests: the version and vendor attributes are null.
+/**
+ * Information about a package, such as its implementation title, version and vendor.
+ */
 public class Package {
     private final String name;
 

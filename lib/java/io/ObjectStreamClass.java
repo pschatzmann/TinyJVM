@@ -2,6 +2,9 @@ package java.io;
 
 // Java serialization is not supported: a descriptor has no fields. It exists so that code which looks up the
 // fields of its classes (static initializers of serializable classes, for instance) runs.
+/**
+ * Describes the serialized form of a class: its name, serial version and fields.
+ */
 public class ObjectStreamClass {
     private final Class<?> cl;
 

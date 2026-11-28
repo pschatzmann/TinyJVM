@@ -4,6 +4,9 @@ import java.util.Locale;
 
 // The names of the eras, months, weekdays and am/pm markers (java.text.DateFormatSymbols). The VM has the
 // English names for every locale.
+/**
+ * The names of the months, days and eras in a locale, used for date formatting.
+ */
 public class DateFormatSymbols implements Cloneable {
     private static final String[] ERAS = { "BC", "AD" };
     private static final String[] MONTHS = { "January", "February", "March", "April", "May", "June", "July",

@@ -2,6 +2,9 @@ package java.lang.reflect;
 
 // A parameter of a method (java.lang.reflect.Parameter). The names are the synthetic arg0, arg1, ... (the class
 // files do not record the names by default).
+/**
+ * Information about a parameter of an executable: its name, type and modifiers.
+ */
 public final class Parameter {
     private final Executable executable;
     private final int index;

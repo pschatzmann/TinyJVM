@@ -1,6 +1,9 @@
 package java.security;
 
 // No security manager in TinyJVM: privileged actions simply run.
+/**
+ * Runs actions with privileges and checks permissions. The VM has no policy, so the checks always pass.
+ */
 public final class AccessController {
     private AccessController() {}
 

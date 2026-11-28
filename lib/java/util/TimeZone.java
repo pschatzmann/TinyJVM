@@ -3,6 +3,9 @@ package java.util;
 // Time zones as fixed offsets from UTC, without java.time: "UTC", "GMT", and "GMT+hh:mm" / "GMT-hh:mm" (or hhmm, h).
 // Named zones (such as "Europe/Berlin") have no rules here: they, and the IDs not known, are GMT, as the JDK maps
 // unknown IDs. Daylight saving time is not used. The default zone is UTC.
+/**
+ * A time zone with a fixed offset from UTC. Named zones are mapped to GMT.
+ */
 public class TimeZone {
     public static final int SHORT = 0;
     public static final int LONG = 1;

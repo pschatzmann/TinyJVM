@@ -8,6 +8,9 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 // A reduction of a stream into one result (java.util.stream.Collector).
+/**
+ * Describes how to collect the elements of a stream into a result.
+ */
 public interface Collector<T, A, R> {
     Supplier<A> supplier();
 

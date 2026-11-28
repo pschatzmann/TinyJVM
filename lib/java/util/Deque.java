@@ -1,5 +1,8 @@
 package java.util;
 
+/**
+ * A double-ended queue, which can be used at both its head and its tail.
+ */
 public interface Deque<E> extends Queue<E> {
     void addFirst(E e);
 

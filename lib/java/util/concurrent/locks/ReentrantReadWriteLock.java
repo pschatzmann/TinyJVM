@@ -5,6 +5,9 @@ import java.util.concurrent.TimeUnit;
 // A read-write lock (java.util.concurrent.locks.ReentrantReadWriteLock), on the monitor of the lock object:
 // any number of readers hold it together, a writer holds it alone, and the writer may take it again. The
 // conditions are not provided.
+/**
+ * A read-write lock that lets many readers or one writer hold it.
+ */
 public class ReentrantReadWriteLock implements ReadWriteLock {
     private int readers;
     private Thread writer;

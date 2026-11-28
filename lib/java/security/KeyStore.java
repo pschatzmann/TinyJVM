@@ -1,6 +1,9 @@
 package java.security;
 
 // Key and certificate storage (java.security.KeyStore). The VM has no key store: loading fails and no entries exist.
+/**
+ * A store of keys and certificates. It is held in memory.
+ */
 public class KeyStore {
     private final String type;
 

@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.io.InputStream;
 
 // Network connections are not available yet; see openConnection in URL.
+/**
+ * The base class of connections to a resource named by a URL.
+ */
 public abstract class URLConnection {
     protected URL url;
 

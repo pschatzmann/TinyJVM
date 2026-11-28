@@ -6,6 +6,9 @@ import java.util.Date;
 // Supported types: number (none, integer, currency, percent or a DecimalFormat pattern), date
 // and time (short, medium, long, full or a SimpleDateFormat pattern), and choice. Quoted text
 // is literal, and '' is a single quote.
+/**
+ * Formats messages with arguments inserted into a pattern.
+ */
 public class MessageFormat extends Format {
     private final String pattern;
 

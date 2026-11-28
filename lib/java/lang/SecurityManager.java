@@ -2,6 +2,9 @@ package java.lang;
 
 // The security manager (java.lang.SecurityManager). The VM installs none: System.getSecurityManager() is null.
 // The checks are no-ops, so that code which calls them (as java.net.URL does) runs.
+/**
+ * Checks whether an operation is allowed. The VM has no security policy, so the checks always pass.
+ */
 public class SecurityManager {
     public SecurityManager() {
     }

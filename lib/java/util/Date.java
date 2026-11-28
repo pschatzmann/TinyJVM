@@ -2,6 +2,9 @@ package java.util;
 
 // A point in time, in milliseconds since the epoch (java.util.Date, without the
 // deprecated calendar accessors).
+/**
+ * A point in time, stored as milliseconds since January 1, 1970 UTC. The calendar is Gregorian at a fixed offset.
+ */
 public class Date implements Comparable<Date> {
     private long fastTime;
 

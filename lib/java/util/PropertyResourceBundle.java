@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.io.InputStream;
 
 // A resource bundle read from a .properties file (java.util.PropertyResourceBundle).
+/**
+ * A resource bundle read from a properties file.
+ */
 public class PropertyResourceBundle extends ResourceBundle {
     private final Properties properties;
 

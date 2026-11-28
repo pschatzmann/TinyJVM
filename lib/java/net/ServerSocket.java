@@ -3,6 +3,9 @@ package java.net;
 import java.io.IOException;
 
 // A TCP server socket.
+/**
+ * A socket that waits for connections from clients.
+ */
 public class ServerSocket {
     private int fd = -1;
     private boolean closed;

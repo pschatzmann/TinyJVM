@@ -4,6 +4,9 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 // The Java 5 abstract methods, plus the Java 8 default methods.
+/**
+ * The root interface of the collections, a group of elements.
+ */
 public interface Collection<E> extends Iterable<E> {
     boolean add(E object);
 

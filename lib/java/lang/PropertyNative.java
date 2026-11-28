@@ -1,6 +1,9 @@
 package java.lang;
 
 // Native access to the system properties that the program set (see src/tinyjvm/Builtins.h).
+/**
+ * Native access to the platform properties (user names and similar values) used by System.getProperty.
+ */
 public final class PropertyNative {
     private PropertyNative() {
     }

@@ -5,6 +5,9 @@ import java.lang.reflect.Field;
 // Atomic updates of a volatile reference field (java.util.concurrent.atomic.AtomicReferenceFieldUpdater).
 // The field is accessed by reflection. The VM runs the Java threads one at a time, and each update holds
 // the monitor of the updater, so the compare and the set cannot interleave with another update.
+/**
+ * Atomic updates of an object reference field of an existing object.
+ */
 public abstract class AtomicReferenceFieldUpdater<T, V> {
     protected AtomicReferenceFieldUpdater() {
     }

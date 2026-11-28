@@ -4,6 +4,9 @@ import java.util.function.LongBinaryOperator;
 import java.util.function.LongUnaryOperator;
 
 // Single-threaded: the VM runs one thread, so plain fields have the atomic semantics.
+/**
+ * A long value that can be updated atomically.
+ */
 public class AtomicLong extends Number {
     private long value;
 

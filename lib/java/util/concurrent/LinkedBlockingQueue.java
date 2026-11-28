@@ -6,6 +6,9 @@ import java.util.LinkedList;
 
 // An optionally bounded queue whose take waits for an element (java.util.concurrent.LinkedBlockingQueue). The VM
 // runs the Java threads one at a time: waiting is done with the queue's monitor.
+/**
+ * A thread-safe queue backed by linked nodes, optionally bounded.
+ */
 public class LinkedBlockingQueue<E> extends AbstractQueue<E> implements BlockingQueue<E> {
     private final LinkedList<E> items = new LinkedList<E>();
     private final int capacity;

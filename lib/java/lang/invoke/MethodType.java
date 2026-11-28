@@ -1,6 +1,9 @@
 package java.lang.invoke;
 
 // The type of a method handle (java.lang.invoke.MethodType): the return and parameter classes.
+/**
+ * The parameter and return types of a method handle.
+ */
 public final class MethodType {
     private final Class<?> returnType;
     private final Class<?>[] parameterTypes;

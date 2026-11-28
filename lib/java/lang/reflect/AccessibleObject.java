@@ -2,6 +2,9 @@ package java.lang.reflect;
 
 // Base of Field, Method and Constructor. The reflection objects are created by
 // the VM; access checks are not enforced, so setAccessible has no effect.
+/**
+ * Base class of Field, Method and Constructor, with the accessibility flag.
+ */
 public class AccessibleObject implements AnnotatedElement {
     private boolean accessible;
 

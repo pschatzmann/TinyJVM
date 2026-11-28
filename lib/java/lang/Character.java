@@ -5,6 +5,9 @@ package java.lang;
 // surrogates and private use. Other scripts are classified coarsely (letters
 // are OTHER_LETTER and have no case mapping). This is TinyJVM's own
 // implementation, not the full Unicode Character Database.
+/**
+ * Wrapper for a char value, with static methods for classifying and converting characters.
+ */
 public final class Character implements Comparable<Character> {
     public static final Class<Character> TYPE = (Class<Character>) Primitives.of("char");
     public static final int MIN_RADIX = 2;

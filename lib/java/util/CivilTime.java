@@ -3,6 +3,9 @@ package java.util;
 // Internal to the library (java.text and java.util use it): calendar fields of an instant at a fixed offset from UTC,
 // without java.time. The days are counted from the Unix epoch
 // with the proleptic Gregorian calendar (the algorithms of H. Hinnant's "date" library).
+/**
+ * Internal calendar arithmetic: converts between days since the epoch and the year, month and day.
+ */
 public final class CivilTime {
     public static final long MILLIS_PER_DAY = 86400000L;
 

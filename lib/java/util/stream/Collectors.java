@@ -11,6 +11,9 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 // Common collectors (java.util.stream.Collectors).
+/**
+ * Collectors for the common reductions: lists, sets, maps, joins and counts.
+ */
 public final class Collectors {
     private Collectors() {}
 

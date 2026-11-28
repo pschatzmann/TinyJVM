@@ -4,6 +4,9 @@ import java.io.IOException;
 
 // Native socket primitives (BSD sockets). The VM binds these methods; see
 // src/tinyjvm/Builtins.h. Errors are reported as IOException subclasses.
+/**
+ * Native network operations (name resolution, connect, listen, read, write) used by the socket classes.
+ */
 public final class NetworkSystem {
     private NetworkSystem() {}
 

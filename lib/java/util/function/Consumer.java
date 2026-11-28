@@ -1,5 +1,8 @@
 package java.util.function;
 
+/**
+ * An operation on one argument that returns no result.
+ */
 public interface Consumer<T> {
     void accept(T t);
 

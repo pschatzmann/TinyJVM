@@ -4,6 +4,9 @@ package java.security;
 // host, esp_fill_random on the ESP32, or the source a sketch registers (TinyJVM::setEntropySource). Its output is
 // not seeded: the seed arguments are accepted and ignored, as the platform always supplies fresh entropy.
 // getInstance answers for the platform's generator names ("NativePRNG", "DEFAULT"); other algorithms are refused.
+/**
+ * A random number generator whose numbers come from the platform's entropy source.
+ */
 public class SecureRandom extends java.util.Random {
     public SecureRandom() {
         super(0L);

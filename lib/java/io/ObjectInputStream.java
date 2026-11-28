@@ -3,6 +3,9 @@ package java.io;
 // Object serialization is not supported by TinyJVM. These stubs exist so that
 // library code which refers to the serialization API still compiles; every
 // operation throws IOException.
+/**
+ * Reads objects and primitive values that ObjectOutputStream wrote.
+ */
 public class ObjectInputStream {
     public void close() throws IOException {
     }

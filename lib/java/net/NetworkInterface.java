@@ -6,6 +6,9 @@ import java.util.Enumeration;
 
 // Network interfaces (java.net.NetworkInterface). The VM has no network stack of its own, so there are no
 // interfaces: enumerations are empty and lookups find nothing.
+/**
+ * A network interface of the host. On a device there are none, so the lists are empty.
+ */
 public final class NetworkInterface {
     private NetworkInterface() {
     }

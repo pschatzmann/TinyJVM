@@ -6,6 +6,9 @@ import java.util.LinkedList;
 
 // An unbounded queue (java.util.concurrent.ConcurrentLinkedQueue). The VM runs the Java threads one at a
 // time, so the operations are atomic without locks.
+/**
+ * An unbounded, thread-safe queue that does not block.
+ */
 public class ConcurrentLinkedQueue<E> extends AbstractQueue<E> {
     private final LinkedList<E> items = new LinkedList<E>();
 

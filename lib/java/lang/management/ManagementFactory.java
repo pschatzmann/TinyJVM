@@ -2,6 +2,9 @@ package java.lang.management;
 
 // Access to the management beans (java.lang.management.ManagementFactory). The VM reports the heap
 // from its own limits; the non-heap memory and the finalization queue are empty.
+/**
+ * Gives access to the management beans of the VM. Only memory information is provided.
+ */
 public class ManagementFactory {
     private static final MemoryMXBean MEMORY = new MemoryBean();
 

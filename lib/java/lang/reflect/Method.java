@@ -1,6 +1,9 @@
 package java.lang.reflect;
 
 // A method of a class. invoke() boxes and unboxes the arguments and the result.
+/**
+ * Information about a method of a class, and a way to invoke it.
+ */
 public final class Method extends Executable {
     private Method() {
         super(null, null, null, 0, 0);

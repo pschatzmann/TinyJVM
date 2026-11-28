@@ -1,6 +1,9 @@
 package java.lang.management;
 
 // The memory usage of a memory pool or of the heap (java.lang.management.MemoryUsage).
+/**
+ * A snapshot of the usage of a memory area: initial, used, committed and maximum size.
+ */
 public class MemoryUsage {
     private final long init;
     private final long used;

@@ -1,6 +1,9 @@
 package java.util.concurrent;
 
 // A cancellable computation whose result is taken with get() (java.util.concurrent.FutureTask).
+/**
+ * A cancellable computation that can be run and whose result can be waited for.
+ */
 public class FutureTask<V> implements Future<V>, Runnable {
     private final Callable<V> callable;
     private V result;

@@ -1,5 +1,8 @@
 package java.util.function;
 
+/**
+ * A test on an object, returning true or false.
+ */
 public interface Predicate<T> {
     boolean test(T t);
 

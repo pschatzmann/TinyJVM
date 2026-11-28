@@ -4,6 +4,9 @@ import java.util.Random;
 
 // A file or directory path (java.io.File). The path is kept normalized: repeated and
 // trailing separators are removed. Operations go through the installed FileSystem.
+/**
+ * An abstract path name of a file or directory, with operations on the file system.
+ */
 public class File implements Serializable, Comparable<File> {
     public static final char separatorChar = '/';
     public static final String separator = "/";

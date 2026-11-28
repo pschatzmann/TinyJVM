@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 // Formats and parses numbers (java.text.NumberFormat, the US English defaults).
+/**
+ * Base class for formatting and parsing numbers in a locale.
+ */
 public abstract class NumberFormat extends Format {
     public static final int INTEGER_FIELD = 0;
     public static final int FRACTION_FIELD = 1;

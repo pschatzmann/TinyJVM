@@ -2,6 +2,9 @@ package java.util.concurrent;
 
 // Factories of executors (java.util.concurrent.Executors). The threads of the default factory are daemon
 // threads, so an idle pool does not keep the VM running after main() returns.
+/**
+ * Factory methods for executor services and thread pools.
+ */
 public class Executors {
     private Executors() {
     }

@@ -5,6 +5,9 @@ import java.util.Spliterator;
 
 // The base of Stream (java.util.stream.BaseStream). The TinyJVM streams are sequential and eager, so
 // parallel() and unordered() return the stream itself.
+/**
+ * Common base of the stream types.
+ */
 public interface BaseStream<T, S extends BaseStream<T, S>> extends AutoCloseable {
     Iterator<T> iterator();
 

@@ -8,6 +8,9 @@ import java.util.TreeSet;
 
 // A sorted set that is safe for the VM's threads (java.util.concurrent.ConcurrentSkipListSet). It is a TreeSet
 // underneath: the threads run one at a time, so each operation is atomic.
+/**
+ * A thread-safe sorted set.
+ */
 public class ConcurrentSkipListSet<E> extends AbstractSet<E> {
     private final TreeSet<E> items;
 

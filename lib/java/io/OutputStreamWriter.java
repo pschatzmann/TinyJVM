@@ -5,6 +5,9 @@ import java.nio.charset.UnsupportedCharsetException;
 
 // Encodes characters to an OutputStream. A high surrogate at the end of one write
 // is held back until its low surrogate arrives.
+/**
+ * A bridge from character streams to byte streams, which encodes characters with a charset.
+ */
 public class OutputStreamWriter extends Writer {
     private final OutputStream out;
     private final Charset cs;

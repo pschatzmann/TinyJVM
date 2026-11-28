@@ -1,6 +1,9 @@
 package java.io;
 
 // Writes a file. The file is created or truncated, unless opened for appending.
+/**
+ * An output stream that writes bytes to a file.
+ */
 public class FileOutputStream extends OutputStream {
     private int handle = -1;
 

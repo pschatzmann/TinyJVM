@@ -4,6 +4,9 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
 // Base64 encoders and decoders (java.util.Base64): the basic, URL-safe and MIME (RFC 2045) variants.
+/**
+ * Encoders and decoders for Base64, the basic, URL-safe and MIME variants.
+ */
 public class Base64 {
     private static final char[] BASIC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".toCharArray();
     private static final char[] URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".toCharArray();

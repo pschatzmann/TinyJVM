@@ -1,5 +1,8 @@
 package java.security;
 
+/**
+ * Base class of the permissions that guard operations.
+ */
 public abstract class Permission {
     private final String name;
 

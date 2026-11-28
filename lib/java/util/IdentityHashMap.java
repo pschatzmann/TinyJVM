@@ -2,6 +2,9 @@ package java.util;
 
 // A map that compares keys by identity (java.util.IdentityHashMap). The entries are kept in insertion order and
 // looked up by a linear search: the VM has no identity hash table.
+/**
+ * A map that compares keys by identity (==) instead of equals.
+ */
 public class IdentityHashMap<K, V> extends AbstractMap<K, V> {
     private final ArrayList<K> keys = new ArrayList<K>();
     private final ArrayList<V> values = new ArrayList<V>();

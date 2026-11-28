@@ -6,6 +6,9 @@ import java.util.List;
 // The generic types of classes, read from their Signature attributes (JVMS 4.7.9.1). The VM calls these from
 // Class.getGenericInterfaces and Class.getGenericSuperclass (src/tinyjvm/Builtins.h). A class without a
 // signature has its raw types. Type variables are named but not linked to their declarations.
+/**
+ * Reads the generic signatures that a class file records for classes and members.
+ */
 public final class GenericTypes {
     private GenericTypes() {
     }

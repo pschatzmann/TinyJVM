@@ -5,6 +5,9 @@ import java.net.URL;
 
 // Class.getResource and Class.getResourceAsStream (see src/tinyjvm/Builtins.h): a name without a leading '/' is
 // relative to the package of the class; a name with one is absolute. The class path lookup is the system loader's.
+/**
+ * Looks up resources (files packaged with classes) for Class.getResource and getResourceAsStream.
+ */
 public final class ClassResources {
     private ClassResources() {
     }

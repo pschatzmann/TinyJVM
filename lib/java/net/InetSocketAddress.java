@@ -1,6 +1,9 @@
 package java.net;
 
 // A socket address: an IP address (or a host name not yet resolved) and a port (java.net.InetSocketAddress).
+/**
+ * An IP address and port number, for sockets.
+ */
 public class InetSocketAddress extends SocketAddress {
     private final String hostname;
     private final InetAddress addr;

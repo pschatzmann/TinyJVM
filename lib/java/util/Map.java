@@ -5,6 +5,9 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 // The Java 5 abstract methods, plus the Java 8 default methods.
+/**
+ * An object that maps keys to values, with no duplicate keys.
+ */
 public interface Map<K, V> {
     interface Entry<K, V> {
         boolean equals(Object object);

@@ -11,6 +11,9 @@ import java.util.List;
 // Class loading is done by the VM's class sources, so there is no loader of classes that a program can
 // define. The resources of the sources (jars and directories on the class path) are found by name: the
 // system class loader returns their URLs (protocol "tinyjvm") and their bytes.
+/**
+ * Loads classes and resources. The VM has one loader that finds classes in the embedded or attached class sources.
+ */
 public abstract class ClassLoader {
     private static final ClassLoader SYSTEM = new ClassLoader() {
     };

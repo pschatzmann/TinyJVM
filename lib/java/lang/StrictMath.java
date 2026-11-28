@@ -2,6 +2,9 @@ package java.lang;
 
 // Strict math functions (java.lang.StrictMath). The VM computes every function with the same
 // results on all hosts, so StrictMath has the behaviour of Math for the functions it has here.
+/**
+ * Math functions that give the same results on every platform. Here they delegate to Math.
+ */
 public final class StrictMath {
     private StrictMath() {
     }

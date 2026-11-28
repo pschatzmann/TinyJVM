@@ -2,6 +2,9 @@ package java.util.concurrent.atomic;
 
 // A long counter with add and sum (java.util.concurrent.atomic.LongAdder). The VM runs one thread at a time, so
 // a plain field is atomic enough.
+/**
+ * A long counter that can be updated by many threads with little contention.
+ */
 public class LongAdder extends Number {
     private long value;
 

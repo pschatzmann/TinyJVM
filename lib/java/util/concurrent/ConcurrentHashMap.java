@@ -4,6 +4,9 @@ import java.util.HashMap;
 
 // TinyJVM runs one thread at a time, so this is a HashMap with the ConcurrentMap
 // interface. Like the JDK, it does not accept null keys or values.
+/**
+ * A thread-safe hash map.
+ */
 public class ConcurrentHashMap<K, V> extends HashMap<K, V> implements ConcurrentMap<K, V> {
     public ConcurrentHashMap() {}
 

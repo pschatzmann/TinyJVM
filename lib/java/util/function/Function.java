@@ -1,5 +1,8 @@
 package java.util.function;
 
+/**
+ * A function from one argument to a result.
+ */
 public interface Function<T, R> {
     R apply(T t);
 

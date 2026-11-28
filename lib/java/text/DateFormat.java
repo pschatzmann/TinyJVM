@@ -5,6 +5,9 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 // Formats and parses dates (java.text.DateFormat, the US English styles).
+/**
+ * Base class for formatting and parsing dates and times.
+ */
 public abstract class DateFormat extends Format {
     // Style constants, as in the JDK (FULL, LONG, MEDIUM, SHORT, DEFAULT).
     public static final int FULL = 0;

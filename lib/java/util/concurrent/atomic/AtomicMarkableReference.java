@@ -2,6 +2,9 @@ package java.util.concurrent.atomic;
 
 // An object reference with a boolean mark, updated together (java.util.concurrent.atomic.AtomicMarkableReference).
 // The operations are synchronized: the VM's threads run one at a time.
+/**
+ * An object reference with a boolean mark, updated atomically as a pair.
+ */
 public class AtomicMarkableReference<V> {
     private V reference;
     private boolean mark;

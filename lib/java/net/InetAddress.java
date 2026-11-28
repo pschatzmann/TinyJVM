@@ -1,6 +1,9 @@
 package java.net;
 
 // IPv4 addresses. Names are resolved by the platform's resolver.
+/**
+ * An IP address, with methods to resolve host names.
+ */
 public class InetAddress {
     private final String host;
     private final String address;

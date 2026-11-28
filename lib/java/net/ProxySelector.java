@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Chooses the proxies of a URI (java.net.ProxySelector). The default selector gives no proxies.
+/**
+ * Chooses the proxies to use for a connection.
+ */
 public abstract class ProxySelector {
     private static ProxySelector defaultSelector;
 

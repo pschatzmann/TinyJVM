@@ -3,6 +3,9 @@ package java.util;
 import java.util.function.Consumer;
 
 // Spliterator factories over iterators and collections (sequential only).
+/**
+ * Static factory methods for spliterators.
+ */
 public final class Spliterators {
     private Spliterators() {
     }

@@ -14,6 +14,9 @@ import java.util.function.UnaryOperator;
 // A sequence of elements (java.util.stream.Stream, Java 8 API subset).
 // TinyJVM streams are eager: each operation runs to completion over an in-memory
 // list, so infinite streams (Stream.iterate, Stream.generate) are not supported.
+/**
+ * A sequence of elements with operations such as filter, map and collect.
+ */
 public interface Stream<T> extends BaseStream<T, Stream<T>> {
     Stream<T> filter(Predicate<? super T> predicate);
 

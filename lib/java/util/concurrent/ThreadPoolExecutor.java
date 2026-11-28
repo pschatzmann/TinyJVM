@@ -7,6 +7,9 @@ import java.util.List;
 // An executor with up to a fixed number of worker threads (java.util.concurrent.ThreadPoolExecutor, without
 // the queue and rejection policies of the JDK). A worker starts when a task is submitted and no worker is idle;
 // it ends when the executor is shut down and its queue is empty.
+/**
+ * An executor that runs tasks on a pool of threads.
+ */
 public class ThreadPoolExecutor implements ExecutorService {
     private final int maxThreads;
     private final ThreadFactory factory;

@@ -6,6 +6,9 @@ import java.math.RoundingMode;
 // Formats numbers with a pattern such as "#,##0.00", "0.###", "#%" or "0.00E0" (the
 // patterns of the JDK DecimalFormat, for the US English symbols). Rounds half-even by
 // default, as the JDK does.
+/**
+ * Formats and parses numbers with a pattern, such as "#,##0.00".
+ */
 public class DecimalFormat extends NumberFormat {
     private String positivePrefix = "";
     private String positiveSuffix = "";

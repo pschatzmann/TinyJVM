@@ -6,6 +6,9 @@ import java.util.Iterator;
 
 // A set with insertion order. TinyJVM runs one thread at a time, so no copying
 // on write is needed.
+/**
+ * A thread-safe set backed by a CopyOnWriteArrayList.
+ */
 public class CopyOnWriteArraySet<E> extends AbstractSet<E> {
     private final ArrayList<E> elements = new ArrayList<E>();
 

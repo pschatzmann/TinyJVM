@@ -6,6 +6,9 @@ import java.util.LinkedList;
 
 // A queue with a fixed capacity (java.util.concurrent.ArrayBlockingQueue). The VM runs the Java threads one at a
 // time, so the operations are atomic without locks; offer fails when the queue is full.
+/**
+ * A bounded, thread-safe queue backed by an array.
+ */
 public class ArrayBlockingQueue<E> extends AbstractQueue<E> {
     private final LinkedList<E> items = new LinkedList<E>();
     private final int capacity;

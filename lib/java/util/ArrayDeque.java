@@ -1,6 +1,9 @@
 package java.util;
 
 // A double-ended queue in a circular array (not thread-safe).
+/**
+ * A resizable array that can be used as a queue or a stack at both ends.
+ */
 public class ArrayDeque<E> extends AbstractCollection<E> implements Deque<E> {
     private Object[] elements;
     private int head;

@@ -3,6 +3,9 @@ package java.io;
 // A file with a movable position: reads and writes at any place, and the
 // DataInput/DataOutput encodings (big-endian, as in the JDK). Modes: "r" (read),
 // "rw" (read and write, created when missing). The length cannot be changed.
+/**
+ * A file that can be read and written at any position.
+ */
 public class RandomAccessFile implements DataOutput, DataInput, Closeable {
     private int handle = -1;
 

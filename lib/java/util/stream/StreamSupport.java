@@ -5,6 +5,9 @@ import java.util.Spliterator;
 
 // Creates streams from spliterators. The eager implementation drains the
 // spliterator into a list up front.
+/**
+ * Creates streams from spliterators.
+ */
 public final class StreamSupport {
     private StreamSupport() {
     }

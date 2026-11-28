@@ -5,6 +5,9 @@ import java.util.List;
 
 // Chooses a text by a number: "0#none|1#one|1<many" (the limits are inclusive with '#' and
 // exclusive with '<').
+/**
+ * Formats a number by choosing a string from a list of ranges.
+ */
 public class ChoiceFormat extends NumberFormat {
     private double[] limits;
     private boolean[] exclusive;   // '<' limits: the number must be greater than the limit

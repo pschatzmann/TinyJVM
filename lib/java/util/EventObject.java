@@ -1,6 +1,9 @@
 package java.util;
 
 // The base of the events of a source (java.util.EventObject).
+/**
+ * The base class of event objects, with the object that is the source of the event.
+ */
 public class EventObject {
     protected transient Object source;
 

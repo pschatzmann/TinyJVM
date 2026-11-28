@@ -1,5 +1,8 @@
 package java.lang.reflect;
 
+/**
+ * Common interface of Field, Method and Constructor.
+ */
 public interface Member {
     int PUBLIC = 0;
     int DECLARED = 1;

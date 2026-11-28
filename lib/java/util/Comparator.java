@@ -6,6 +6,9 @@ import java.util.function.ToIntFunction;
 import java.util.function.ToLongFunction;
 
 // The Java 5 abstract method, plus the Java 8 default and static methods.
+/**
+ * A function that orders two objects, for sorting and ordered collections.
+ */
 public interface Comparator<T> {
     int compare(T object1, T object2);
 

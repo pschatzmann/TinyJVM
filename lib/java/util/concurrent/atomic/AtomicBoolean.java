@@ -1,5 +1,8 @@
 package java.util.concurrent.atomic;
 
+/**
+ * A boolean value that can be updated atomically.
+ */
 public class AtomicBoolean {
     private boolean value;
 

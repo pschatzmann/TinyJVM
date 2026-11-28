@@ -1,6 +1,9 @@
 package java.text;
 
 // The base of the formats: converts objects to text and text back to objects.
+/**
+ * Base class for formatting and parsing text in a locale-sensitive way.
+ */
 public abstract class Format implements java.io.Serializable, Cloneable {
     protected Format() {}
 

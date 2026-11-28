@@ -5,6 +5,9 @@ import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.function.Consumer;
 
+/**
+ * An object whose elements can be visited with an iterator, which enables the enhanced for loop.
+ */
 public interface Iterable<T> {
     Iterator<T> iterator();
 

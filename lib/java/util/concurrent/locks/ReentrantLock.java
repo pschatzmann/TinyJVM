@@ -4,6 +4,9 @@ import java.util.concurrent.TimeUnit;
 
 // A lock that the thread holding it can take again (java.util.concurrent.locks.ReentrantLock). It is
 // built on the monitor of the lock object: a thread that cannot take the lock waits on it.
+/**
+ * A lock that a thread can take again while it holds it.
+ */
 public class ReentrantLock implements Lock {
     private Thread owner;
     private int holds;

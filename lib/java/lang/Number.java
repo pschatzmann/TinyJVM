@@ -1,5 +1,8 @@
 package java.lang;
 
+/**
+ * Abstract superclass of the numeric wrapper classes (Byte, Short, Integer, Long, Float, Double).
+ */
 public abstract class Number {
     public Number() {}
 

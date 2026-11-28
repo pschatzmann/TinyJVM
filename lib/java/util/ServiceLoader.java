@@ -8,6 +8,9 @@ import java.net.URL;
 // Loads the providers of a service: the class names listed in META-INF/services/<service name> resources of
 // the class path (the same file format as the JDK's). Providers are instantiated with their no-argument
 // constructor, in the order the resources and their lines come. Entries that cannot be loaded are skipped.
+/**
+ * Loads the implementations of a service from the META-INF/services resources of the class path.
+ */
 public final class ServiceLoader<S> implements Iterable<S> {
     private final Class<S> service;
     private List<S> providers;

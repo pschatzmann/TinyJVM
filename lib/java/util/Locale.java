@@ -2,6 +2,9 @@ package java.util;
 
 // Minimal Locale: identity and the common constants. TinyJVM has no locale
 // data; formatting uses the same (root) conventions for every locale.
+/**
+ * A language, country and variant that identifies a region for formatting and text.
+ */
 public final class Locale {
     public static final Locale ENGLISH = new Locale("en", "");
     public static final Locale US = new Locale("en", "US");

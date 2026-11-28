@@ -1,6 +1,9 @@
 package java.util.logging;
 
 // Logging levels (java.util.logging.Level, subset without resource bundles).
+/**
+ * The severity of a log message, from SEVERE to FINEST.
+ */
 public class Level {
     public static final Level OFF = new Level("OFF", Integer.MAX_VALUE);
     public static final Level SEVERE = new Level("SEVERE", 1000);

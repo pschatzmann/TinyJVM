@@ -1,6 +1,9 @@
 package java.lang.reflect;
 
 // A field of a class. The static or instance slot is read and written by the VM.
+/**
+ * Information about a field of a class, with get and set access to its value.
+ */
 public final class Field extends AccessibleObject implements Member {
     private final Class<?> clazz;
     private final String name;

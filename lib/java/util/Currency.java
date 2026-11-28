@@ -1,6 +1,9 @@
 package java.util;
 
 // An ISO 4217 currency code. Only the code is kept (no symbols or fraction digits).
+/**
+ * An ISO 4217 currency code, with its symbol and number of fraction digits.
+ */
 public final class Currency {
     private final String currencyCode;
 

@@ -1,6 +1,9 @@
 package java.lang;
 
 // A per-thread value. TinyJVM runs one thread at a time, so this holds one value.
+/**
+ * A variable with a separate value for each thread that accesses it.
+ */
 public class ThreadLocal<T> {
     private T value;
     private boolean set;

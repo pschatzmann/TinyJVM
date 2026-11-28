@@ -3,6 +3,9 @@ package java.util;
 // A sorted set with navigation: the elements closest to a value. Built on SortedSet
 // (headSet, tailSet and the first and last elements); range views that return a set
 // are copies.
+/**
+ * A sorted set with methods that find the closest elements to a given value.
+ */
 public interface NavigableSet<E> extends SortedSet<E> {
 
     default E lower(E e) {

@@ -1,6 +1,9 @@
 package java.util;
 
 // A map keyed by the constants of one enum class, stored by ordinal.
+/**
+ * A map whose keys are the constants of one enum type, stored in an array.
+ */
 public class EnumMap<K extends Enum<K>, V> extends AbstractMap<K, V> {
     private final Class<K> keyType;
     private final K[] universe;

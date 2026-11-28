@@ -3,6 +3,9 @@ package java.text;
 // Unicode normalization (java.text.Normalizer). Only ASCII text is supported: for it every form gives the text
 // unchanged. Text with other characters needs the composition and decomposition tables, which are not included,
 // so it is rejected rather than returned unnormalized.
+/**
+ * Converts text to a Unicode normalization form. Only ASCII text is supported.
+ */
 public final class Normalizer {
     private Normalizer() {
     }

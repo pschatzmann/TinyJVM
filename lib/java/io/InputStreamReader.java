@@ -6,6 +6,9 @@ import java.nio.charset.UnsupportedCharsetException;
 // Decodes bytes from an InputStream. Bytes of an incomplete UTF-8 sequence at the
 // end of a chunk are kept for the next read, so characters split across chunks
 // decode correctly.
+/**
+ * A bridge from byte streams to character streams, which decodes bytes with a charset.
+ */
 public class InputStreamReader extends Reader {
     private final InputStream in;
     private final Charset cs;

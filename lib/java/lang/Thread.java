@@ -3,6 +3,9 @@ package java.lang;
 // A thread of execution: a green thread of the VM (see src/tinyjvm/detail/Threads.h).
 // The threads share the VM's objects and run one at a time; they switch at calls and
 // loops, and when they sleep, wait, join or block on a monitor.
+/**
+ * A thread of execution. Threads are green threads that the interpreter switches between.
+ */
 public class Thread implements Runnable {
     public static final int MIN_PRIORITY = 1;
     public static final int NORM_PRIORITY = 5;

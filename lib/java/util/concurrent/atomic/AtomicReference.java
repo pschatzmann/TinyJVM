@@ -2,6 +2,9 @@ package java.util.concurrent.atomic;
 
 // A reference holder. TinyJVM runs one thread at a time, so compare-and-set
 // is a plain comparison.
+/**
+ * An object reference that can be updated atomically.
+ */
 public class AtomicReference<V> {
     public void lazySet(V newValue) {
         set(newValue);

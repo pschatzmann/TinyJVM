@@ -1,5 +1,8 @@
 package java.lang;
 
+/**
+ * Wrapper for a boolean value, with parsing and constants TRUE and FALSE.
+ */
 public final class Boolean implements Comparable<Boolean> {
     public static final Class<Boolean> TYPE = (Class<Boolean>) Primitives.of("boolean");
 

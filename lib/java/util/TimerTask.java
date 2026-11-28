@@ -1,6 +1,9 @@
 package java.util;
 
 // A task that a Timer runs once or repeatedly (java.util.TimerTask).
+/**
+ * A task that a Timer runs once or repeatedly.
+ */
 public abstract class TimerTask implements Runnable {
     final Object lock = new Object();
     int state;          // 0 = virgin, 1 = scheduled, 2 = executed (or cancelled)

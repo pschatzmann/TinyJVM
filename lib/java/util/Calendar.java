@@ -2,6 +2,9 @@ package java.util;
 
 // A point in time read and written by field (year, month, day, ...), in the
 // default time zone. Only the Gregorian calendar is provided (GregorianCalendar).
+/**
+ * Base class for calendars, with fields for the date and time and arithmetic on them.
+ */
 public abstract class Calendar {
     public static final int ERA = 0;
     public static final int YEAR = 1;

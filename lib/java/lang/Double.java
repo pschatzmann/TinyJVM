@@ -1,5 +1,8 @@
 package java.lang;
 
+/**
+ * Wrapper for a double value, with conversions to and from its bit representation.
+ */
 public final class Double extends Number implements Comparable<Double> {
     public static final double MIN_VALUE = 4.9e-324;
     public static final double MAX_VALUE = 1.7976931348623157e+308;

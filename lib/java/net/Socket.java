@@ -5,6 +5,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 // A TCP client socket.
+/**
+ * A TCP client socket that connects to a server.
+ */
 public class Socket {
     private int fd = -1;
     private final String host;

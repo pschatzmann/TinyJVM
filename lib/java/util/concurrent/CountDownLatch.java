@@ -1,6 +1,9 @@
 package java.util.concurrent;
 
 // A latch that opens when its count reaches zero (java.util.concurrent.CountDownLatch).
+/**
+ * A latch that lets threads wait until a count of events has reached zero.
+ */
 public class CountDownLatch {
     private long count;
 

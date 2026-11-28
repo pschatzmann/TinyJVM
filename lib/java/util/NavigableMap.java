@@ -5,6 +5,9 @@ package java.util;
 // keys), so any SortedMap that implements those operations can be navigable.
 // The range views that return a map (descendingMap, subMap, headMap and tailMap with
 // an inclusive flag) are copies: changes to them do not reach this map.
+/**
+ * A sorted map with methods that find the closest entries to a given key.
+ */
 public interface NavigableMap<K, V> extends SortedMap<K, V> {
 
     default Map.Entry<K, V> lowerEntry(K key) {

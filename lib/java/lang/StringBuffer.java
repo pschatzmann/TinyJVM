@@ -3,6 +3,9 @@ package java.lang;
 // StringBuffer with the java.lang.StringBuffer API. TinyJVM has one native
 // string builder, so this class delegates to a StringBuilder (no synchronization
 // is needed: TinyJVM runs one thread at a time).
+/**
+ * A thread-safe, mutable sequence of characters. Its methods are synchronized.
+ */
 public final class StringBuffer implements CharSequence, Appendable {
     private final StringBuilder sb;
 

@@ -3,6 +3,9 @@ package java.lang.invoke;
 // A method handle: a static, virtual or constructor method, or a lambda factory, with leading arguments
 // bound by bindTo. The VM creates the targets (see MethodHandles and LambdaMetafactory). invoke and
 // invokeExact are signature polymorphic: the VM passes the call site's arguments to the target as they are.
+/**
+ * A typed reference to a method, which can be invoked with invoke or invokeExact.
+ */
 public class MethodHandle {
     // The VM's target record (a pointer, see src/tinyjvm/detail/MethodHandles.h).
     final long target;

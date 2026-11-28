@@ -1,6 +1,9 @@
 package java.text;
 
 // A position in a string during parsing (the java.text.ParsePosition API).
+/**
+ * The position at which a parse starts and ends.
+ */
 public class ParsePosition {
     private int index;
     private int errorIndex = -1;

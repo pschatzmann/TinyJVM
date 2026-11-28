@@ -1,6 +1,9 @@
 package java.text;
 
 // The position of one field in formatted text (only the begin and end are kept).
+/**
+ * The position of a field in formatted text.
+ */
 public class FieldPosition {
     private final int field;
     private int beginIndex;

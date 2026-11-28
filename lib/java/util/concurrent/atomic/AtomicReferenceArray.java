@@ -1,5 +1,8 @@
 package java.util.concurrent.atomic;
 
+/**
+ * An array of object references that can be updated atomically.
+ */
 public class AtomicReferenceArray<E> {
     private final Object[] array;
 

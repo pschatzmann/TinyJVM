@@ -2,6 +2,9 @@ package java.lang.reflect;
 
 // Shared state of Method and Constructor: the owning class, the name, the JVM
 // descriptor, the access flags and the index of the method in its class.
+/**
+ * Common superclass of Method and Constructor, with the parameter and exception information they share.
+ */
 public abstract class Executable extends AccessibleObject implements Member {
     final Class<?> clazz;
     final String name;

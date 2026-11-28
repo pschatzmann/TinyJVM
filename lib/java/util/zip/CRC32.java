@@ -1,6 +1,9 @@
 package java.util.zip;
 
 // The CRC-32 checksum (java.util.zip.CRC32), table driven, in Java.
+/**
+ * Computes the CRC-32 checksum of data.
+ */
 public class CRC32 implements Checksum {
     private static final int[] TABLE = new int[256];
 

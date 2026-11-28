@@ -1,6 +1,9 @@
 package java.util;
 
 // Joins strings with a delimiter, prefix and suffix (java.util.StringJoiner).
+/**
+ * Joins strings with a delimiter, an optional prefix and an optional suffix.
+ */
 public final class StringJoiner {
     private final String prefix;
     private final String delimiter;

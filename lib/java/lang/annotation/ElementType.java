@@ -1,5 +1,8 @@
 package java.lang.annotation;
 
+/**
+ * The kinds of program element that an annotation can be applied to.
+ */
 public enum ElementType {
     TYPE,
     FIELD,

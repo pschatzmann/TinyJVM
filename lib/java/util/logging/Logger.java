@@ -2,6 +2,9 @@ package java.util.logging;
 
 // Minimal Logger: records at WARNING and above go to System.err, the rest are
 // dropped. There are no handlers, filters or configuration files.
+/**
+ * Logs messages for a named component.
+ */
 public class Logger {
     private static final java.util.Map<String, Logger> loggers = new java.util.HashMap<String, Logger>();
     private final String name;

@@ -1,6 +1,9 @@
 package java.util;
 
 // Runs tasks on one background thread (java.util.Timer). Tasks run in the order of their times.
+/**
+ * Runs TimerTask objects once or repeatedly on a background thread.
+ */
 public class Timer {
     private final ArrayList<TimerTask> queue = new ArrayList<TimerTask>();
     private final Thread thread;

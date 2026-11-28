@@ -6,6 +6,9 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 // A container that may or may not hold a value (java.util.Optional, Java 8 API).
+/**
+ * A container that holds a value or nothing, to avoid null checks.
+ */
 public final class Optional<T> {
     private static final Optional<?> EMPTY = new Optional<Object>(null);
 

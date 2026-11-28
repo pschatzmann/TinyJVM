@@ -4,6 +4,9 @@ import java.lang.reflect.Field;
 
 // Atomic updates of a volatile int field (java.util.concurrent.atomic.AtomicIntegerFieldUpdater). The field
 // is accessed by reflection; each update holds the monitor of the updater (see AtomicReferenceFieldUpdater).
+/**
+ * Atomic updates of an int field of an existing object.
+ */
 public abstract class AtomicIntegerFieldUpdater<T> {
     protected AtomicIntegerFieldUpdater() {
     }

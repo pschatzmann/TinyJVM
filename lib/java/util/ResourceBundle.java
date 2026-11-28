@@ -5,6 +5,9 @@ import java.io.InputStream;
 
 // Resource bundles. A bundle is a .properties file on the class path (for example javax/servlet/LocalStrings.properties),
 // or a class supplied by the application. The locale variants are searched from the most specific to the base name.
+/**
+ * Localized resources, such as messages, looked up by key for a locale.
+ */
 public abstract class ResourceBundle {
     protected ResourceBundle parent;
 

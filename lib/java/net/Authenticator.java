@@ -1,6 +1,9 @@
 package java.net;
 
 // Supplies the credentials of a network request (java.net.Authenticator). The VM asks no one.
+/**
+ * Supplies user names and passwords for network authentication.
+ */
 public abstract class Authenticator {
     protected Authenticator() {
     }

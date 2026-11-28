@@ -1,6 +1,9 @@
 package java.util;
 
 // java.util.Objects (Java 7 API), written for TinyJVM.
+/**
+ * Static utility methods for objects: equality, hash codes, null checks and string conversion.
+ */
 public final class Objects {
     private Objects() {}
 

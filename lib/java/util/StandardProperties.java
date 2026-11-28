@@ -4,6 +4,9 @@ import java.lang.PropertyNative;
 
 // The properties of System.getProperties(): the standard ones that the VM knows (the same values as
 // sysPropertyValue in Builtins.h). Called by the VM; the other properties are not set.
+/**
+ * Builds the standard system properties and the environment of the VM.
+ */
 public final class StandardProperties {
     private StandardProperties() {
     }

@@ -2,6 +2,9 @@ package java.lang.ref;
 
 // Never receives entries: references are not cleared by the VM. remove() waits as the JDK does, so a
 // thread that waits on the queue blocks until it is interrupted.
+/**
+ * A queue on which the garbage collector places references whose referents it has cleared.
+ */
 public class ReferenceQueue<T> {
     public ReferenceQueue() {
     }

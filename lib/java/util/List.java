@@ -1,6 +1,9 @@
 package java.util;
 
 // The Java 5 abstract methods, plus the Java 8 default methods.
+/**
+ * An ordered collection of elements, which can contain duplicates.
+ */
 public interface List<E> extends Collection<E> {
     void add(int location, E object);
 

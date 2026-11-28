@@ -6,6 +6,9 @@ import java.util.Locale;
 
 // Formats and parses dates with a pattern made of the letters y, M, d, E, H, h, m, s, S, a and
 // z, quoted text in single quotes, and other characters as literals. English names only.
+/**
+ * Formats and parses dates with a pattern, such as "yyyy-MM-dd".
+ */
 public class SimpleDateFormat extends DateFormat {
     private static final String[] DAYS = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
             "Sunday"};

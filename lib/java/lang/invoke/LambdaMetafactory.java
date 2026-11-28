@@ -2,6 +2,9 @@ package java.lang.invoke;
 
 // Lambda factories for code that calls the bootstrap method directly (the invokedynamic sites are handled by
 // the VM). The factory's target creates objects of a class generated for the interface.
+/**
+ * Creates the objects that implement a functional interface for a lambda or method reference.
+ */
 public final class LambdaMetafactory {
     private LambdaMetafactory() {
     }

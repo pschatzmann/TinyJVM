@@ -7,6 +7,9 @@ import java.io.BufferedReader;
 
 // A persistent map of string keys and values, loaded from the key=value format
 // of java.util.Properties.load(InputStream) (ISO-8859-1, with unicode escapes).
+/**
+ * A set of string key-value pairs, which can be read from and written to a stream.
+ */
 public class Properties extends Hashtable<Object, Object> {
     protected Properties defaults;
 

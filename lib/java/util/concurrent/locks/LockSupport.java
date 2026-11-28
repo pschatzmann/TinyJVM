@@ -4,6 +4,9 @@ package java.util.concurrent.locks;
 // native park: a park takes the thread's permit if it was granted by unpark, and otherwise sleeps for a
 // short time, so the thread gives the others a turn. Callers loop and check their condition after a park,
 // as the JDK's own do.
+/**
+ * Basic methods to park and unpark threads.
+ */
 public class LockSupport {
     private static final long POLL_NANOS = 1000000L;
 

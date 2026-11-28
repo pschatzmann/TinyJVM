@@ -1,6 +1,9 @@
 package java.io;
 
 // Reads a file from its beginning.
+/**
+ * An input stream that reads bytes from a file.
+ */
 public class FileInputStream extends InputStream {
     private int handle = -1;
 

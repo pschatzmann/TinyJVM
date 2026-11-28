@@ -1,6 +1,9 @@
 package java.lang;
 
 // A group of threads (java.lang.ThreadGroup). The VM runs all threads in one group, named "main".
+/**
+ * A set of threads. The VM has one group, main, which every thread belongs to.
+ */
 public class ThreadGroup {
     static final ThreadGroup MAIN = new ThreadGroup("main");
 

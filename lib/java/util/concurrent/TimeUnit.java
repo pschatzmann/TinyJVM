@@ -1,6 +1,9 @@
 package java.util.concurrent;
 
 // A time unit and conversions between units (java.util.concurrent.TimeUnit).
+/**
+ * A time unit, such as seconds or milliseconds, for timeouts.
+ */
 public enum TimeUnit {
     NANOSECONDS(1L),
     MICROSECONDS(1000L),

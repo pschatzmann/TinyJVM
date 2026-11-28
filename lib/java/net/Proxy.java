@@ -1,6 +1,9 @@
 package java.net;
 
 // Proxies are not supported: every connection is direct.
+/**
+ * A proxy server with its type and address.
+ */
 public class Proxy {
     public enum Type { DIRECT, HTTP, SOCKS }
 

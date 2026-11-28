@@ -1,5 +1,8 @@
 package java.lang;
 
+/**
+ * Wrapper for a float value, with conversions to and from its bit representation.
+ */
 public final class Float extends Number implements Comparable<Float> {
     public static final float MIN_VALUE = 1.4e-45f;
     public static final float MAX_VALUE = 3.4028235e+38f;

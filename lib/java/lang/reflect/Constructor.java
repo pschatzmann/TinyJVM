@@ -1,6 +1,9 @@
 package java.lang.reflect;
 
 // A constructor of a class.
+/**
+ * Information about a constructor of a class, and a way to create instances with it.
+ */
 public final class Constructor<T> extends Executable {
     private Constructor() {
         super(null, null, null, 0, 0);

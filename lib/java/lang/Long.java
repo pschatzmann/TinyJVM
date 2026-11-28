@@ -1,5 +1,8 @@
 package java.lang;
 
+/**
+ * Wrapper for a long value, with parsing, formatting and bit operations.
+ */
 public final class Long extends Number implements Comparable<Long> {
     public static int compareUnsigned(long x, long y) {
         return compare(x + Long.MIN_VALUE, y + Long.MIN_VALUE);

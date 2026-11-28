@@ -65,6 +65,7 @@ Each chapter is in [docs/](docs/):
 - [Tested libraries](docs/tested-libraries.md) - Third-party libraries (commons, Guava, Gson, jsoup, NanoHTTPD, Jackson) that run on TinyJVM
 - [Tests](docs/tests.md) - The host test suite (CTest)
 - [Java class library](docs/java-class-library.md) - The embedded Java class library
+- [Javadoc API reference](https://pschatzmann.github.io/TinyJVM/api/) - Generated reference for the Java class library
 - [TLS](docs/tls.md) - TLS with TinyTLS
 - [Audio](docs/audio.md) - `javax.sound.sampled` output
 - [Layout](docs/layout.md) - Source layout of the repository

@@ -1,6 +1,9 @@
 package java.util.zip;
 
 // A checksum of a byte stream (java.util.zip.Checksum).
+/**
+ * Interface for computing a checksum over data.
+ */
 public interface Checksum {
     void update(int b);
 
