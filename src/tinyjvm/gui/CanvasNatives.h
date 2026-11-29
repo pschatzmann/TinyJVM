@@ -96,6 +96,9 @@ inline bool nTouchY(VM&, Slot*, Slot* ret) {
   return true;
 }
 
+/**
+ * One native method of the GUI classes: the Java class and method name, and the C++ function that implements it.
+ */
 struct Binding {
   const char* cls;
   const char* name;

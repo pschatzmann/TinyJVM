@@ -19,6 +19,9 @@
 
 namespace TinyJVM {
 
+/**
+ * The Arduino API of Java (pins, analog input, SPI, I2C) on an Arduino build: it calls the core functions.
+ */
 class ArduinoHal {
  public:
   virtual ~ArduinoHal() {}
@@ -134,9 +137,11 @@ class ArduinoCoreHal : public ArduinoHal {
 
 #else
 
-// Host simulation. Outputs read back what was written; inputs are 0 unless set
-// with setInput(). SPI loops the bytes back. I2C writes are stored and read back in
-// order, then zeros (so a program can check the bytes it sent).
+/**
+ * Host simulation. Outputs read back what was written; inputs are 0 unless set
+ * with setInput(). SPI loops the bytes back. I2C writes are stored and read back in
+ * order, then zeros (so a program can check the bytes it sent).
+ */
 class SimulatedHal : public ArduinoHal {
  public:
   static const int kPins = 64;

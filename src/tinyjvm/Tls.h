@@ -39,7 +39,9 @@
 namespace TinyJVM {
 namespace tlsnet {
 
-// The TinyTLS transport over a non-blocking BSD socket.
+/**
+ * The TinyTLS transport over a non-blocking BSD socket.
+ */
 class SocketTransport : public tinytls::Transport {
  public:
   bool connect(const char* host, uint16_t port) override {
@@ -140,7 +142,9 @@ inline const tinytls::CertificateStore* trustStore() {
   return store;
 }
 
-// One TLS connection. TinyTLS is not copyable, so connections live behind pointers.
+/**
+ * One TLS connection. TinyTLS is not copyable, so connections live behind pointers.
+ */
 struct Connection {
   SocketTransport transport;
   TinyTLS tls;

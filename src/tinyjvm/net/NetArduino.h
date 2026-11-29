@@ -19,6 +19,9 @@
 namespace TinyJVM {
 namespace net {
 
+/**
+ * Functions that the sketch gives the Arduino backend: the name resolver and the address of the device.
+ */
 struct ArduinoHooks {
   // Resolves a host name (or an IPv4 literal) to dotted form. Null: only literals are accepted.
   bool (*resolve)(const char* host, char* out, size_t outLen);
@@ -26,6 +29,9 @@ struct ArduinoHooks {
   bool (*localAddress)(char* out, size_t outLen);
 };
 
+/**
+ * The network backend over the Arduino network classes (WiFiClient and WiFiServer, or classes with the same methods). See the Networking chapter.
+ */
 template <typename ClientT, typename ServerT, int MaxSockets = 6>
 class ArduinoBackend : public Backend {
  public:

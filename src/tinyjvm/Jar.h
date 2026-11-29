@@ -18,7 +18,9 @@
 
 namespace TinyJVM {
 
-// Random-access byte source for an archive.
+/**
+ * Random-access byte source for an archive.
+ */
 class ZipIo {
  public:
   virtual ~ZipIo() {}
@@ -27,7 +29,9 @@ class ZipIo {
   virtual bool read(uint32_t offset, uint8_t* buf, uint32_t len) = 0;
 };
 
-// Archive held in memory (e.g. embedded in flash or a PSRAM buffer).
+/**
+ * Archive held in memory, for example embedded in flash or in a PSRAM buffer.
+ */
 class MemoryZipIo : public ZipIo {
  public:
   MemoryZipIo(const uint8_t* data, size_t len) : data_(data), len_(len) {}
@@ -43,8 +47,10 @@ class MemoryZipIo : public ZipIo {
   size_t len_;
 };
 
-// Archive stored in a file of any Arduino filesystem: `File` needs size(),
-// seek(pos) and read(buf, n), which SD, LittleFS and SPIFFS files provide.
+/**
+ * Archive stored in a file of any Arduino filesystem: `File` needs size(),
+ * seek(pos) and read(buf, n), which SD, LittleFS and SPIFFS files provide.
+ */
 template <typename File>
 class FileZipIo : public ZipIo {
  public:
@@ -234,9 +240,14 @@ inline bool inflateRaw(const uint8_t* in, size_t inLen, uint8_t* out, size_t out
 
 }  // namespace zip_detail
 
-// Reads the central directory of a ZIP archive and extracts entries on demand.
+/**
+ * Reads the central directory of a ZIP archive and extracts entries on demand.
+ */
 class ZipArchive {
  public:
+  /**
+   * One file of a ZIP or JAR archive: its name, its sizes, how it is stored, and where its data starts.
+   */
   struct Entry {
     std::string name;
     uint16_t method;
@@ -360,8 +371,10 @@ class ZipArchive {
   const char* error_;
 };
 
-// Serves "<internal name>.class" entries from a JAR (or any ZIP archive).
-// The ZipIo must outlive the source.
+/**
+ * Serves "<internal name>.class" entries from a JAR (or any ZIP archive).
+ * The ZipIo must outlive the source.
+ */
 class JarClassSource : public ClassSource {
  public:
   explicit JarClassSource(ZipIo& io) : ok_(zip_.open(&io)) {}

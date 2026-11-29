@@ -38,6 +38,9 @@
 
 namespace TinyJVM {
 
+/**
+ * A class source that loads classes from a Maven repository: each registered artifact is downloaded (or read from a directory) when a class with its package prefix is first needed.
+ */
 class MavenClassSource : public ClassSource {
  public:
   // repository: an http:// URL, or a directory of the file system. cacheDir receives the

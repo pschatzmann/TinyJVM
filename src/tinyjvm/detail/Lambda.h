@@ -17,7 +17,9 @@
 
 namespace TinyJVM {
 
-// Describes one lambda class: how to call its implementation method.
+/**
+ * Describes one lambda class: how to call its implementation method.
+ */
 struct LambdaInfo {
   MethodInfo* target;            // implementation method (<init> for constructor refs)
   uint8_t refKind;               // MethodHandle kind (5 virtual, 6 static, 7 special, 8 new, 9 interface)
@@ -67,7 +69,9 @@ inline char returnCode(const char* desc) {
 
 inline int slotsOf(char code) { return (code == 'J' || code == 'D') ? 2 : (code == 'V' ? 0 : 1); }
 
-// Box classes: the boxed type, its unboxing method and its valueOf factory.
+/**
+ * Box classes: the boxed type, its unboxing method and its valueOf factory.
+ */
 struct BoxInfo {
   char prim;
   const char* cls;

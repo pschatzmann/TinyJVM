@@ -52,6 +52,9 @@ inline uint32_t decodeMutf8(const char* s, uint16_t* out) {
 
 namespace detail {
 
+/**
+ * Reads big-endian values from the bytes of a class file. A read past the end sets ok to false.
+ */
 struct ByteReader {
   const uint8_t* p;
   size_t len;

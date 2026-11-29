@@ -13,6 +13,9 @@
 
 namespace TinyJVM {
 
+/**
+ * The object heap: allocates objects from a region and reclaims the unreachable ones with the mark-and-sweep collector.
+ */
 class Heap {
  public:
   typedef void (*RootFn)(void* ctx, Heap& heap);

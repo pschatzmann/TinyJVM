@@ -15,13 +15,18 @@
 
 namespace TinyJVM {
 
-// Bytes of a class file. When `owned` is true the VM frees `data` with free().
+/**
+ * Bytes of a class file. When `owned` is true the VM frees `data` with free().
+ */
 struct ClassBytes {
   const uint8_t* data;
   size_t len;
   bool owned;
 };
 
+/**
+ * Where the VM looks for class files. fetch() returns the bytes of a class from its internal name.
+ */
 class ClassSource {
  public:
   virtual ~ClassSource() {}
@@ -36,9 +41,14 @@ class ClassSource {
   }
 };
 
-// Serves class files from memory. The buffers must outlive the VM.
+/**
+ * Serves class files from memory. The buffers must outlive the VM.
+ */
 class ArrayClassSource : public ClassSource {
  public:
+  /**
+   * One class of an ArrayClassSource: its internal name and its bytes.
+   */
   struct Entry {
     const char* name;  // internal name
     const uint8_t* data;
@@ -66,8 +76,10 @@ class ArrayClassSource : public ClassSource {
   const Entry* entries_;
 };
 
-// Delegates to a plain function. The function must allocate `out.data` with
-// malloc() and set out.owned = true, or return false.
+/**
+ * Delegates to a plain function. The function must allocate `out.data` with
+ * malloc() and set out.owned = true, or return false.
+ */
 class CallbackClassSource : public ClassSource {
  public:
   typedef bool (*FetchFn)(void* ctx, const char* name, ClassBytes& out);
@@ -83,9 +95,11 @@ class CallbackClassSource : public ClassSource {
   void* ctx_;
 };
 
-// Several class sources as one. A name is tried in the order the sources were added, and the first one that
-// holds the class gives it. sourceOf() reports which source that is, so a program can tell where a class comes
-// from. The sources are not owned: they must outlive this object.
+/**
+ * Several class sources as one. A name is tried in the order the sources were added, and the first one that
+ * holds the class gives it. sourceOf() reports which source that is, so a program can tell where a class comes
+ * from. The sources are not owned: they must outlive this object.
+ */
 class CombinedClassSource : public ClassSource {
  public:
   CombinedClassSource() {}
@@ -137,12 +151,14 @@ class CombinedClassSource : public ClassSource {
   std::vector<ClassSource*> sources_;
 };
 
-// Loads "<root><internal name>.class" from a filesystem object FS whose open(path) returns a file with size(),
-// read(buf, n), close() and bool conversion. Works with SD, SDFS, LittleFS, SPIFFS and similar libraries.
-//
-// The root is the directory of the class tree, the layout the build tools produce (bin/classes on the host, and
-// the same folder copied to the card): java/lang/Integer.class is found at "<root>java/lang/Integer.class".
-// The default root is /classes/. A root without the trailing '/' gets one.
+/**
+ * Loads "<root><internal name>.class" from a filesystem object FS whose open(path) returns a file with size(),
+ * read(buf, n), close() and bool conversion. Works with SD, SDFS, LittleFS, SPIFFS and similar libraries.
+ *
+ * The root is the directory of the class tree, the layout the build tools produce (bin/classes on the host, and
+ * the same folder copied to the card): java/lang/Integer.class is found at "<root>java/lang/Integer.class".
+ * The default root is /classes/. A root without the trailing '/' gets one.
+ */
 template <typename FS>
 class FileClassSource : public ClassSource {
  public:

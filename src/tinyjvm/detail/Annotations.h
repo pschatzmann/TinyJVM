@@ -8,7 +8,9 @@
 
 #include <map>
 
-// The generated class of an annotation interface, and the element names in the order of its values.
+/**
+ * The generated class of an annotation interface, and the element names in the order of its values.
+ */
 struct AnnotationClass {
   ClassInfo* iface = nullptr;
   ClassInfo* cls = nullptr;
@@ -17,8 +19,10 @@ struct AnnotationClass {
   uint32_t valuesSlot = 0;         // the slot of the values array in the generated object
 };
 
-// Keeps objects reachable while more are allocated: they live on the VM stack above the active frame,
-// which the collector scans. The destructor restores the stack top.
+/**
+ * Keeps objects reachable while more are allocated: they live on the VM stack above the active frame,
+ * which the collector scans. The destructor restores the stack top.
+ */
 class AnnotationRoots {
  public:
   explicit AnnotationRoots(VM& vm) : vm_(vm), saved_(vm.stackTop_) {}

@@ -27,8 +27,10 @@
 
 namespace TinyJVM {
 
-// One activation of a bytecode method. The interpreter keeps these in VM::frames_ instead
-// of the C++ call stack, so a call or return does not recurse.
+/**
+ * One activation of a bytecode method. The interpreter keeps these in VM::frames_ instead
+ * of the C++ call stack, so a call or return does not recurse.
+ */
 struct Frame {
   MethodInfo* method;
   Slot* locals;        // first local (the arguments are the first slots)
@@ -45,8 +47,10 @@ enum class ExecResult { Done, Failed, Yield };
 // The states of a green thread (see detail/Threads.h).
 enum class ThreadState : uint8_t { Runnable, Sleeping, Waiting, BlockedMonitor, Joining, Terminated };
 
-// A Java thread. The running thread's context lives in the VM's fields (stack_,
-// frames_, pending_, ...); the others keep it here until they are switched to.
+/**
+ * A Java thread. The running thread's context lives in the VM's fields (stack_,
+ * frames_, pending_, ...); the others keep it here until they are switched to.
+ */
 struct JavaThread {
   uint32_t id = 0;
   ThreadState state = ThreadState::Runnable;
@@ -72,13 +76,18 @@ struct JavaThread {
   Object* pending = nullptr;
 };
 
-// A monitor held by a thread (kept only while it is held, so objects carry no extra data).
+/**
+ * A monitor held by a thread (kept only while it is held, so objects carry no extra data).
+ */
 struct MonitorRecord {
   Object* obj;
   JavaThread* owner;
   uint32_t count;
 };
 
+/**
+ * The virtual machine: it holds the loaded classes, the heap and the threads, and runs the Java code of a program.
+ */
 class VM {
  public:
   VM();
@@ -207,7 +216,9 @@ class VM {
   uint32_t millis() { return clock_(); }
   void sleepMs(uint32_t ms);
 
-  // ---- internals (public so the interpreter and builtins can reach them) --
+  /**
+   * ---- internals (public so the interpreter and builtins can reach them) --
+   */
   struct NativeBinding {
     char* cls;
     char* name;
@@ -243,7 +254,9 @@ class VM {
   uint32_t nextSwapId_ = 1;
   uint32_t evictions_ = 0;
   uint32_t reloads_ = 0;
-  // Array swapping (detail/ArraySwap.h).
+  /**
+   * Array swapping (detail/ArraySwap.h).
+   */
   struct ArrayRecord {
     uint32_t id;     // names the swap file
     size_t bytes;    // payload size
@@ -395,12 +408,14 @@ class VM {
   friend class ClassBuilder;
 };
 
-// Fluent helper to define classes in C++ (used for the built-in library and
-// for hardware classes that have no Java source).
-//
-//   ClassBuilder(vm, "com/example/Led", "java/lang/Object")
-//       .staticMethod("on", "()V", ledOn)
-//       .done();
+/**
+ * Fluent helper to define classes in C++ (used for the built-in library and
+ * for hardware classes that have no Java source).
+ *
+ *   ClassBuilder(vm, "com/example/Led", "java/lang/Object")
+ *       .staticMethod("on", "()V", ledOn)
+ *       .done();
+ */
 class ClassBuilder {
  public:
   ClassBuilder(VM& vm, const char* name, const char* superName, uint16_t flags = ACC_PUBLIC);

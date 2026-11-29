@@ -17,6 +17,9 @@
 
 namespace TinyJVM {
 
+/**
+ * FileSystem over the POSIX file API, used by host builds and the tests.
+ */
 class PosixFileSystem : public FileSystem {
  public:
   std::string workingDirectory() override {

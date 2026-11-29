@@ -6,6 +6,9 @@
 
 #include "TinyGpuCanvas.h"
 
+/**
+ * CanvasDevice on an SDL window (the desktop build).
+ */
 class SdlCanvas : public TinyGpuCanvas {
  public:
   SdlCanvas(tinygpu::LCDBoard& board, int32_t w, int32_t h) : TinyGpuCanvas(board, w, h) {}

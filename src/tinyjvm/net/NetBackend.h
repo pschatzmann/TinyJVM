@@ -31,6 +31,9 @@ enum : int {
   kOptReuseAddress = 6,
 };
 
+/**
+ * The socket operations that the Java networking natives call. The implementations are PosixBackend (BSD sockets) and ArduinoBackend (the Arduino classes).
+ */
 class Backend {
  public:
   virtual ~Backend() {}

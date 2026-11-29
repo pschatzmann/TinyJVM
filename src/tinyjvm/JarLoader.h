@@ -17,6 +17,9 @@
 
 namespace TinyJVM {
 
+/**
+ * A JAR (or ZIP) archive as a source of classes and resources: it is attached to a VM, and its Main-Class can be run.
+ */
 class JarLoader {
  public:
   // An archive in memory. The bytes must outlive the loader.

@@ -16,8 +16,10 @@ struct ClassInfo;
 struct MethodInfo;
 struct FieldInfo;
 
-// One operand-stack / local-variable slot. long and double occupy two slots
-// (low word first), exactly as in the JVM specification.
+/**
+ * One operand-stack / local-variable slot. long and double occupy two slots
+ * (low word first), exactly as in the JVM specification.
+ */
 union Slot {
   int32_t i;
   uint32_t u;
@@ -187,6 +189,9 @@ inline void*& arrayFaultCtx() {
   return ctx;
 }
 
+/**
+ * A Java object or array on the heap: its class, its monitor, and its fields or elements.
+ */
 struct Object {
   ClassInfo* cls;
   Object* gcNext;
@@ -211,8 +216,10 @@ struct Object {
   }
 };
 
-// Constant pool entry. `res` caches the resolved target (ClassInfo*,
-// FieldInfo*, MethodInfo*, or the interned Object* for String constants).
+/**
+ * Constant pool entry. `res` caches the resolved target (ClassInfo*,
+ * FieldInfo*, MethodInfo*, or the interned Object* for String constants).
+ */
 struct CpEntry {
   uint8_t tag;
   uint16_t a;  // first index operand (class, name, ...)
@@ -224,6 +231,9 @@ struct CpEntry {
   MethodInfo* cacheM;
 };
 
+/**
+ * One entry of a method's exception table: the bytecode range it covers, its handler, and the type it catches.
+ */
 struct ExceptionEntry {
   uint16_t startPc, endPc, handlerPc, catchType;
 };
@@ -231,6 +241,9 @@ struct ExceptionEntry {
 // Annotations as written in a class file (RuntimeVisibleAnnotations, AnnotationDefault): the element
 // values are kept as read, and turned into objects only when a program asks for them (detail/Annotations.h).
 struct AnnotationData;
+/**
+ * The value of one annotation element: a constant, an enum, a class, a nested annotation or an array.
+ */
 struct ElementValue {
   uint8_t tag = 0;                              // B C D F I J S Z s e c @ [
   int64_t num = 0;                              // constants (float and double: their bits)
@@ -239,11 +252,17 @@ struct ElementValue {
   std::vector<ElementValue> items;              // [: the elements
   std::shared_ptr<AnnotationData> nested;       // @: the annotation
 };
+/**
+ * An annotation as read from a class file: its type and its element values.
+ */
 struct AnnotationData {
   std::string type;                             // descriptor of the annotation interface, e.g. "Lpkg/Ann;"
   std::vector<std::pair<std::string, ElementValue>> values;
 };
 
+/**
+ * A method of a class: its name, descriptor and flags, and its bytecode or the native function bound to it.
+ */
 struct MethodInfo {
   char* name;
   char* desc;
@@ -270,6 +289,9 @@ struct MethodInfo {
   std::string* signature = nullptr;  // Signature (generic types), if any
 };
 
+/**
+ * A field of a class: its name, its descriptor and flags, and its place in the instance or the static area.
+ */
 struct FieldInfo {
   char* name;
   char* desc;
@@ -285,13 +307,18 @@ struct FieldInfo {
   std::string* signature = nullptr;  // Signature (generic types), if any
 };
 
-// One entry of the BootstrapMethods attribute: the factory method handle (a
-// constant pool index) and its static arguments (constant pool indices).
+/**
+ * One entry of the BootstrapMethods attribute: the factory method handle (a
+ * constant pool index) and its static arguments (constant pool indices).
+ */
 struct BootstrapMethod {
   uint16_t handle;
   std::vector<uint16_t> args;
 };
 
+/**
+ * A loaded class: its name, its superclass and interfaces, its fields and methods, and its constant pool.
+ */
 struct ClassInfo {
   char* name;           // internal name, e.g. "java/lang/String" or "[I"
   char* superName;      // resolved lazily during linking

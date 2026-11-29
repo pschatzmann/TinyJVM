@@ -22,6 +22,9 @@ enum MethodHandleKind : uint8_t {
   MhLambda = 3,       // a lambda factory: returns a new object of a generated class
 };
 
+/**
+ * What a method handle calls: a method, a constructor or a field, with the kind of call it makes.
+ */
 struct MethodHandleTarget {
   uint8_t kind;
   MethodInfo* method;  // static, virtual and constructor targets (<init> for constructors)

@@ -14,6 +14,9 @@
 namespace TinyJVM {
 namespace net {
 
+/**
+ * The network backend over BSD sockets (the host and the ESP32).
+ */
 class PosixBackend : public Backend {
  public:
   bool resolve(const char* host, char* out, size_t outLen) override {

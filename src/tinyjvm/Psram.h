@@ -28,11 +28,13 @@ void __psram_free(void* ptr);
 
 namespace TinyJVM {
 
-// First-fit allocator over a caller-supplied memory region. Free blocks are
-// kept in an address-ordered list and coalesced on free, so long-running
-// programs do not fragment the region permanently. Not thread-safe: the VM runs all
-// Java threads on one C++ thread, so only code that calls into the VM from several C++
-// threads needs its own lock.
+/**
+ * First-fit allocator over a caller-supplied memory region. Free blocks are
+ * kept in an address-ordered list and coalesced on free, so long-running
+ * programs do not fragment the region permanently. Not thread-safe: the VM runs all
+ * Java threads on one C++ thread, so only code that calls into the VM from several C++
+ * threads needs its own lock.
+ */
 class PsramArena {
  public:
   PsramArena() : base_(nullptr), size_(0), head_(kEnd), used_(0) {}

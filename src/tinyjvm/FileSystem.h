@@ -13,6 +13,9 @@
 
 namespace TinyJVM {
 
+/**
+ * Storage for java.io: the files and directories that the VM reads and writes. A sketch or a host program installs one with setFileSystem().
+ */
 class FileSystem {
  public:
   // Open modes: read an existing file, create or truncate it, append, or read and

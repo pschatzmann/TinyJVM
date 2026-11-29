@@ -14,6 +14,9 @@
 
 namespace TinyJVM {
 
+/**
+ * Receives the PCM samples that a line of javax.sound.sampled writes. A device sink plays them (for example on an I2S output); the null sink discards them.
+ */
 class AudioSink {
  public:
   virtual ~AudioSink() {}
@@ -27,7 +30,9 @@ class AudioSink {
   virtual void close() = 0;
 };
 
-// Discards the samples. Used on hosts (tests) when no other sink is installed.
+/**
+ * Discards the samples. Used on hosts (tests) when no other sink is installed.
+ */
 class NullAudioSink : public AudioSink {
  public:
   bool open(float, int, int, bool, bool) override { return true; }

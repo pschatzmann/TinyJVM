@@ -5,6 +5,9 @@
 
 #include <cstdint>
 
+/**
+ * The device layer of the desktop GUI: drawing, text, clipping, presenting a frame and the input events. The widgets are Java; a device implements this interface.
+ */
 class CanvasDevice {
  public:
   virtual ~CanvasDevice() {}

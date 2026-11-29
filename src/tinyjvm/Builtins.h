@@ -635,9 +635,11 @@ inline bool sysNanoTime(VM& vm, Slot*, Slot* ret) {
   longToSlots(static_cast<int64_t>(vm.millis()) * 1000000LL, ret);
   return true;
 }
-// No system properties are configured on a device: lookups return the default.
-// The values of the standard properties that libraries commonly read; others are unset.
-// Properties set by System.setProperty (and removed by clearProperty) take precedence.
+/**
+ * No system properties are configured on a device: lookups return the default.
+ * The values of the standard properties that libraries commonly read; others are unset.
+ * Properties set by System.setProperty (and removed by clearProperty) take precedence.
+ */
 struct UserProperty {
   bool removed;
   std::string value;
@@ -3156,9 +3158,11 @@ using lambda_detail::returnCode;
 // position of the member in ClassInfo::fields (fields) or ClassInfo::methods (methods
 // and constructors).
 
-// Keeps objects a native has allocated reachable while it allocates more: they are
-// stored on the VM stack above the active frame, which the collector scans. Scopes
-// nest, and the destructor restores the stack top.
+/**
+ * Keeps objects a native has allocated reachable while it allocates more: they are
+ * stored on the VM stack above the active frame, which the collector scans. Scopes
+ * nest, and the destructor restores the stack top.
+ */
 struct ReflectRoots {
   VM& vm;
   Slot* base;
@@ -3257,7 +3261,9 @@ inline Object* makeMember(VM& vm, const char* kind, ClassInfo* owner, const char
   return obj;
 }
 
-// One member of a class: a field or a method (constructors are methods named <init>).
+/**
+ * One member of a class: a field or a method (constructors are methods named <init>).
+ */
 struct MemberRef {
   ClassInfo* owner;
   uint32_t index;

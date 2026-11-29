@@ -13,7 +13,9 @@
 
 namespace TinyJVM {
 
-// One open file, the Arduino File shape.
+/**
+ * One open file, the Arduino File shape.
+ */
 class HostFile {
  public:
   HostFile() = default;
@@ -63,7 +65,9 @@ class HostFile {
   FILE* f_ = nullptr;
 };
 
-// A file system rooted at a host directory. open() takes a path relative to the root, starting with '/'.
+/**
+ * A file system rooted at a host directory. open() takes a path relative to the root, starting with '/'.
+ */
 class HostFS {
  public:
   explicit HostFS(std::string root) : root_(std::move(root)) {}

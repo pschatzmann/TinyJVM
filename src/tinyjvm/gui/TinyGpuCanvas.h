@@ -14,6 +14,9 @@
 
 #include "CanvasDevice.h"
 
+/**
+ * CanvasDevice on a TinyGPU display (the ESP32-S3 device).
+ */
 class TinyGpuCanvas : public CanvasDevice {
  public:
   using RGB = tinygpu::RGB565;
