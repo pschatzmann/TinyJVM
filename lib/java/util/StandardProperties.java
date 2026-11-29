@@ -13,7 +13,7 @@ public final class StandardProperties {
 
     public static Properties create() {
         Properties p = new Properties();
-        p.put("java.io.tmpdir", "/tmp");
+        p.put("java.io.tmpdir", System.getProperty("java.io.tmpdir"));  // from the file system of the VM
         p.put("line.separator", "\n");
         p.put("file.separator", "/");
         p.put("path.separator", ":");

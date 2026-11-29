@@ -126,6 +126,8 @@ inline void freeClass(ClassInfo* c) {
   for (FieldInfo* f : c->fields) {
     free(f->name);
     free(f->desc);
+    delete f->annotations;
+    delete f->signature;
     delete f;
   }
   for (MethodInfo* m : c->methods) {
@@ -133,8 +135,16 @@ inline void freeClass(ClassInfo* c) {
     free(m->desc);
     codeFree(m->code);  // null when the code is swapped out
     codeFree(m->exc);
+    delete m->annotations;
+    delete m->paramAnnotations;
+    delete m->annotationDefault;
+    delete m->lines;
+    delete m->signature;
     delete m;
   }
+  delete c->annotations;
+  delete c->signature;
+  delete c->sourceFile;
   free(c->statics);
   delete c;
 }

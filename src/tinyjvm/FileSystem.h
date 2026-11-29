@@ -33,9 +33,11 @@ class FileSystem {
   virtual bool remove(const char* path) = 0;
   virtual bool mkdir(const char* path) = 0;
   virtual bool rename(const char* from, const char* to) = 0;
-  // Sets the last modification time (milliseconds since 1970). False when the file system cannot.
   // The working directory, which relative paths are resolved against (the root when there is none).
   virtual std::string workingDirectory() { return "/"; }
+  // The directory of temporary files (java.io.tmpdir).
+  virtual std::string tempDirectory() { return "/tmp"; }
+  // Sets the last modification time (milliseconds since 1970). False when the file system cannot.
   virtual bool setLastModified(const char* path, int64_t millis) { (void)path; (void)millis; return false; }
   // The POSIX permission bits (0777 and the set-id bits) of a file, or -1 when unknown.
   virtual int mode(const char* path) { (void)path; return -1; }

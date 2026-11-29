@@ -664,7 +664,11 @@ inline const char* sysPropertyValue(VM& vm, Object* key) {
     cwd = fileSystem() ? fileSystem()->workingDirectory() : std::string("/");
     return cwd.c_str();
   }
-  if (!strcmp(name.c_str(), "java.io.tmpdir")) return "/tmp";
+  if (!strcmp(name.c_str(), "java.io.tmpdir")) {
+    static std::string tmp;
+    tmp = fileSystem() ? fileSystem()->tempDirectory() : std::string("/tmp");
+    return tmp.c_str();
+  }
   if (!strcmp(name.c_str(), "line.separator")) return "\n";
   if (!strcmp(name.c_str(), "file.separator")) return "/";
   if (!strcmp(name.c_str(), "path.separator")) return ":";
@@ -4204,9 +4208,9 @@ inline bool mhFind(VM& vm, Slot* args, Slot* ret) {
   bool ok = m && ((kind == 0) == isStatic || kind == 2);
   MethodHandleTarget* t = nullptr;
   if (ok) {
-    if (kind == 0) t = methodHandleTarget(MhStatic, m, nullptr);
-    else if (kind == 1) t = methodHandleTarget(MhVirtual, m, nullptr);
-    else t = methodHandleTarget(MhConstructor, m, c);
+    if (kind == 0) t = methodHandleTarget(vm, MhStatic, m, nullptr);
+    else if (kind == 1) t = methodHandleTarget(vm, MhVirtual, m, nullptr);
+    else t = methodHandleTarget(vm, MhConstructor, m, c);
   }
   longToSlots(static_cast<int64_t>(reinterpret_cast<intptr_t>(t)), ret);
   return true;
@@ -4229,7 +4233,8 @@ inline bool mhLambda(VM& vm, Slot* args, Slot* ret) {
                                     samDesc.c_str(), siteDesc.c_str(), t->method, refKind,
                                     t->kind == MhConstructor ? t->cls : nullptr);
   if (!lc) return false;
-  MethodHandleTarget* out = methodHandleTarget(MhLambda, nullptr, lc);
+  MethodHandleTarget* out = methodHandleTarget(vm, MhLambda, nullptr, lc);
+  if (!out) return vm.throwNew("java/lang/OutOfMemoryError", nullptr);
   longToSlots(static_cast<int64_t>(reinterpret_cast<intptr_t>(out)), ret);
   return true;
 }

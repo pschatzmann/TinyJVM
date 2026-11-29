@@ -90,11 +90,14 @@ inline bool annotationDispatch(VM& vm, Slot* args, Slot* ret) {
   return lambda_detail::convertValue(vm, 'L', &src, code, ret);
 }
 
-// The generated class of an annotation interface (made once per interface).
+// Frees the AnnotationClass of a generated class (called when its VM frees the class, see destroyClass).
+inline void deleteAnnotationClass(void* info) { delete static_cast<AnnotationClass*>(info); }
+
+// The generated class of an annotation interface (made once per interface and VM: it is a class of the VM,
+// found by its name, and freed with it).
 inline AnnotationClass* annotationClassFor(VM& vm, ClassInfo* iface) {
-  static std::map<ClassInfo*, AnnotationClass*> cache;
-  auto it = cache.find(iface);
-  if (it != cache.end()) return it->second;
+  std::string name = std::string(iface->name) + "$$Annotation";
+  if (ClassInfo* made = vm.loadedClass(name.c_str())) return static_cast<AnnotationClass*>(made->annotation);
 
   AnnotationClass* info = new AnnotationClass();
   info->iface = iface;
@@ -104,7 +107,6 @@ inline AnnotationClass* annotationClassFor(VM& vm, ClassInfo* iface) {
     info->descs.push_back(m->desc);  // the method descriptor
   }
 
-  std::string name = std::string(iface->name) + "$$Annotation";
   ClassInfo* c = vm.makeShell(name.c_str(), "java/lang/Object", ACC_PUBLIC | ACC_FINAL);
   c->interfaceNames.push_back(detail::copyCStr(iface->name));
   c->annotation = info;
@@ -142,7 +144,6 @@ inline AnnotationClass* annotationClassFor(VM& vm, ClassInfo* iface) {
     return nullptr;
   }
   info->valuesSlot = c->fields[0]->slot;
-  cache[iface] = info;
   return info;
 }
 

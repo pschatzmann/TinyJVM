@@ -367,6 +367,9 @@ class VM {
   Object* concatSite(ClassInfo* owner, uint16_t indyIdx, Slot* base, const CpEntry& nt);
   // Method handles (detail/MethodHandles.h): the reference of a signature-polymorphic call, and its call.
   MethodInfo* polymorphicRef(ClassInfo* c, const char* name, const char* desc);
+  size_t threadStackSlots_ = TJVM_THREAD_STACK_SLOTS;  // value stack of a new thread (see the constructor)
+  std::vector<MethodInfo*> polymorphicRefs_;  // the copies made by polymorphicRef, freed with the VM
+  std::vector<void*> mhTargets_;  // the MethodHandleTarget records (detail/MethodHandles.h), freed with the VM
   bool invokePolymorphic(MethodInfo* ref, Slot* base);
 
   // Execution (detail/Interpreter.h)
@@ -466,12 +469,17 @@ bool attachStackTraceTo(VM& vm, Object* throwable);
 #include "Builtins.h"
 
 namespace TinyJVM {
+namespace builtins {
+inline void deleteAnnotationClass(void* info);  // detail/Annotations.h (included by Builtins.h)
+}  // namespace builtins
 namespace detail {
 
-// Frees one class with everything it owns: its lambda info, then the class itself (freeClass in
+// Frees one class with everything it owns: its lambda info, the info of a generated annotation class,
+// then the class itself (freeClass in
 // ClassParser.h). Classes are kept for the life of the VM, so this runs only in ~VM().
 inline void destroyClass(ClassInfo* c) {
   delete static_cast<LambdaInfo*>(c->lambda);
+  if (c->annotation) builtins::deleteAnnotationClass(c->annotation);
   freeClass(c);
 }
 
@@ -502,6 +510,12 @@ inline VM::~VM() {
   for (ClassInfo* p : primitiveClasses_) {
     if (std::find(classes_.begin(), classes_.end(), p) == classes_.end()) detail::destroyClass(p);
   }
+  // The call-site copies of MethodHandle.invoke/invokeExact own only their descriptor.
+  for (MethodInfo* m : polymorphicRefs_) {
+    free(m->desc);
+    delete m;
+  }
+  for (void* t : mhTargets_) free(t);
 }
 
 }  // namespace TinyJVM

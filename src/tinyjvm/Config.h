@@ -53,16 +53,16 @@
 #define TJVM_NOINLINE
 #endif
 
-// Operand/local stack shared by all frames, in 32-bit slots.
+// The value stack (locals and operands of all frames) of the main thread, in 32-bit slots.
 #ifndef TJVM_STACK_SLOTS
 #define TJVM_STACK_SLOTS 2048
+#define TJVM_STACK_SLOTS_DEFAULT 1  // not set by the sketch: a board with PSRAM gets TJVM_PSRAM_STACK_SLOTS
 #endif
 
-// Maximum nesting of interpreted/native calls (each level uses C stack).
-// Green threads: the value stack of each thread created with Thread.start(), and the
-// number of backward branches and calls a thread runs before the scheduler may switch.
+// Green threads: the value stack of each thread created with Thread.start(), in slots.
 #ifndef TJVM_THREAD_STACK_SLOTS
 #define TJVM_THREAD_STACK_SLOTS 512
+#define TJVM_THREAD_STACK_SLOTS_DEFAULT 1
 #endif
 // Arrays of at least this many payload bytes (other than char[]) can be swapped out to files
 // when array swapping is enabled with VM::setArraySwap().
@@ -70,10 +70,13 @@
 #define TJVM_LARGE_ARRAY_BYTES 4096
 #endif
 
+// The number of backward branches and calls a green thread runs before the scheduler may switch.
 #ifndef TJVM_TIME_SLICE
 #define TJVM_TIME_SLICE 2000
 #endif
 
+// The maximum nesting of Java calls (frames). A call from Java to Java takes a frame record and value stack
+// slots, not C stack (only calls through native code nest the interpreter on the C stack).
 #ifndef TJVM_MAX_CALL_DEPTH
 // Devices keep the call depth small (each frame takes RAM). Host builds have memory to spare, and the
 // regex engine recurses once per character of its input, so they allow much deeper calls.
@@ -81,7 +84,22 @@
 #define TJVM_MAX_CALL_DEPTH 2048
 #else
 #define TJVM_MAX_CALL_DEPTH 48
+#define TJVM_MAX_CALL_DEPTH_DEFAULT 1  // not set by the sketch: a board with PSRAM gets TJVM_PSRAM_MAX_CALL_DEPTH
 #endif
+#endif
+
+// A board with PSRAM (found when the VM is created) gets deeper stacks than the defaults above, which are
+// sized for internal RAM: libraries such as Log4j and Logback call through far more than 48 methods. The
+// value stacks are allocated with malloc, so they are in PSRAM (see TJVM_PSRAM_MALLOC_LIMIT). A value set by
+// the sketch for TJVM_MAX_CALL_DEPTH, TJVM_STACK_SLOTS or TJVM_THREAD_STACK_SLOTS is kept.
+#ifndef TJVM_PSRAM_MAX_CALL_DEPTH
+#define TJVM_PSRAM_MAX_CALL_DEPTH 1024
+#endif
+#ifndef TJVM_PSRAM_STACK_SLOTS
+#define TJVM_PSRAM_STACK_SLOTS 16384  // 64 KB
+#endif
+#ifndef TJVM_PSRAM_THREAD_STACK_SLOTS
+#define TJVM_PSRAM_THREAD_STACK_SLOTS 4096  // 16 KB per thread
 #endif
 
 // Object heap limit (payload + headers). Objects go to PSRAM when available

@@ -41,12 +41,12 @@ inline JavaThread* VM::createThread(Object* threadObject) {
   JavaThread* t = new JavaThread();
   t->id = nextThreadId_++;
   t->threadObj = threadObject;
-  t->stack = static_cast<Slot*>(calloc(TJVM_THREAD_STACK_SLOTS, sizeof(Slot)));
+  t->stack = static_cast<Slot*>(calloc(threadStackSlots_, sizeof(Slot)));
   if (!t->stack) {
     delete t;
     return nullptr;
   }
-  t->stackEnd = t->stack + TJVM_THREAD_STACK_SLOTS;
+  t->stackEnd = t->stack + threadStackSlots_;
   t->stackTop = t->stack;
   t->ownStack = true;
   threads_.push_back(t);

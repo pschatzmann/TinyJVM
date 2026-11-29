@@ -25,8 +25,22 @@ inline VM::VM()
   // Before the first allocation of the VM, so its metadata goes to PSRAM too (see Config.h).
   Psram::setMallocLimit(TJVM_PSRAM_MALLOC_LIMIT);
 #endif
-  stack_ =static_cast<Slot*>(calloc(TJVM_STACK_SLOTS, sizeof(Slot)));
-  stackEnd_ = stack_ + TJVM_STACK_SLOTS;
+  // The stack sizes: deeper on a board with PSRAM, unless the sketch set them (see Config.h).
+  size_t stackSlots = TJVM_STACK_SLOTS;
+  threadStackSlots_ = TJVM_THREAD_STACK_SLOTS;
+  if (Psram::hardwareAvailable()) {
+#if defined(TJVM_STACK_SLOTS_DEFAULT)
+    stackSlots = TJVM_PSRAM_STACK_SLOTS;
+#endif
+#if defined(TJVM_THREAD_STACK_SLOTS_DEFAULT)
+    threadStackSlots_ = TJVM_PSRAM_THREAD_STACK_SLOTS;
+#endif
+#if defined(TJVM_MAX_CALL_DEPTH_DEFAULT)
+    maxDepth_ = TJVM_PSRAM_MAX_CALL_DEPTH;
+#endif
+  }
+  stack_ = static_cast<Slot*>(calloc(stackSlots, sizeof(Slot)));
+  stackEnd_ = stack_ + stackSlots;
   stackTop_ = stack_;
   // The main thread runs on the VM's own stack.
   main_ = new JavaThread();

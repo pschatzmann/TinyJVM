@@ -31,14 +31,19 @@ struct MethodHandleTarget {
   ClassInfo* cls;      // constructor: the class to instantiate; lambda: the generated class
 };
 
-// The target record of a kind, shared by all handles of the same method.
-inline MethodHandleTarget* methodHandleTarget(uint8_t kind, MethodInfo* m, ClassInfo* c) {
-  static std::map<std::pair<int, std::pair<MethodInfo*, ClassInfo*>>, MethodHandleTarget*> cache;
-  auto key = std::make_pair(static_cast<int>(kind), std::make_pair(m, c));
-  auto it = cache.find(key);
-  if (it != cache.end()) return it->second;
-  MethodHandleTarget* t = new MethodHandleTarget{kind, m, c};
-  cache[key] = t;
+// The target record of a kind, shared by all handles of the same method. The records belong to the VM
+// (VM::mhTargets_, freed with it), because they point to its methods and classes. Null when out of memory.
+inline MethodHandleTarget* methodHandleTarget(VM& vm, uint8_t kind, MethodInfo* m, ClassInfo* c) {
+  for (void* p : vm.mhTargets_) {
+    MethodHandleTarget* t = static_cast<MethodHandleTarget*>(p);
+    if (t->kind == kind && t->method == m && t->cls == c) return t;
+  }
+  MethodHandleTarget* t = static_cast<MethodHandleTarget*>(malloc(sizeof(MethodHandleTarget)));
+  if (!t) return nullptr;
+  t->kind = kind;
+  t->method = m;
+  t->cls = c;
+  vm.mhTargets_.push_back(t);
   return t;
 }
 
@@ -49,6 +54,13 @@ inline MethodInfo* VM::polymorphicRef(ClassInfo* c, const char* name, const char
   if (!declared) return nullptr;
   MethodInfo* m = new MethodInfo(*declared);
   m->desc = copyCStr(desc);
+  // The copy owns only its descriptor: the attributes stay with the declared method (see freeClass).
+  m->annotations = nullptr;
+  m->paramAnnotations = nullptr;
+  m->annotationDefault = nullptr;
+  m->lines = nullptr;
+  m->signature = nullptr;
+  polymorphicRefs_.push_back(m);
   parseMethodDescriptor(m->desc, m->argSlots, m->retSlots, m->retType);
   m->native = nullptr;
   m->polymorphic = true;
