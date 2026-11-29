@@ -1,6 +1,6 @@
 // Sensors: analog input, PWM output, I2C and SPI from Java code (Sensors.java).
 // The Java classes (Sensors.java) are embedded in JavaClasses.h by java tools/Tools.java sketches Sensors
-// (see docs/hardware.md).
+// (see the wiki page Hardware: https://github.com/pschatzmann/TinyJVM/wiki/Hardware).
 #include <TinyJVM.h>
 #include "JavaClasses.h"
 

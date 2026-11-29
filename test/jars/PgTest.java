@@ -1,7 +1,7 @@
 import java.sql.*;
 import java.util.Properties;
 
-// PostgreSQL JDBC driver (postgresql 42.7.4) against a server on 127.0.0.1:55432 (see docs/tests.md).
+// PostgreSQL JDBC driver (postgresql 42.7.4) against a server on 127.0.0.1:55432 (see the wiki page Tests: https://github.com/pschatzmann/TinyJVM/wiki/Tests).
 public class PgTest {
     public static void main(String[] args) throws Exception {
         Properties p = new Properties();

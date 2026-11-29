@@ -29,36 +29,36 @@ hard to keep safe and hard to share. TinyJVM aims at a middle ground:
   hardware (ESP32, RP2040, nRF52, SAMD). It needs no RTOS: threads are green threads inside the
   interpreter, and the object heap can use external PSRAM.
 - **Reuses existing code.** Libraries such as commons-codec, jsoup and NanoHTTPD run unmodified (see
-  [Tests](docs/tests.md)), so device code is not limited to the handful of libraries written for
+  [Tests](https://github.com/pschatzmann/TinyJVM/wiki/Tests)), so device code is not limited to the handful of libraries written for
   microcontrollers.
 - **Hardware stays in C++, logic can move to Java.** Native methods bind the hardware to C++ functions
-  ([Native methods](docs/hardware.md)), so drivers stay where they are fastest, while application
+  ([Hardware](https://github.com/pschatzmann/TinyJVM/wiki/Hardware)), so drivers stay where they are fastest, while application
   logic such as the desktop GUI toolkit is written in Java.
 
 It is not a replacement for C++ in performance-critical code: it is an interpreter, and it does not
-provide the full JDK (see [Supported Java](docs/supported-java.md)). Use it where developer productivity,
+provide the full JDK (see [Supported Java](https://github.com/pschatzmann/TinyJVM/wiki/Supported-Java)). Use it where developer productivity,
 safety and reuse matter more than raw speed.
 
 ## Getting started
 
-1. [Installation](docs/installation.md) - JDK 11+, CMake, a C++ compiler, arduino-cli and the board cores
-2. [Build and flash](docs/build-and-flash.md) - Run the tests, build the sketches, the desktop programs, and flash a board
-3. [Quick start (Arduino)](docs/quick-start.md) - Write your first Java program for a board
+1. [Installation](https://github.com/pschatzmann/TinyJVM/wiki/Installation) - JDK 11+, CMake, a C++ compiler, arduino-cli and the board cores
+2. [Build and flash](https://github.com/pschatzmann/TinyJVM/wiki/Build-and-flash) - Run the tests, build the sketches, the desktop programs, and flash a board
+3. [Quick start (Arduino)](https://github.com/pschatzmann/TinyJVM/wiki/Quick-start) - Write your first Java program for a board
 
 ## Documentation
 
-Each chapter is in [docs/](docs/):
+Each chapter is in the [wiki](https://github.com/pschatzmann/TinyJVM/wiki):
 
-- [Loading classes](docs/loading-classes.md) - Embedding classes, class sources, SD card and JAR archives
-- [Memory](docs/memory.md) - Where classes, bytecode and objects live, the object heap and PSRAM, the garbage collector and code swapping
-- [Hardware](docs/hardware.md) - Binding C++ functions to Java `native` methods, the Arduino API (pins, PWM, SPI, I2C, `delay()`) and audio output
-- [Networking](docs/networking.md) - java.net on the BSD sockets or the Arduino network classes, the NanoHTTPD server on the host and TLS
-- [Supported Java](docs/supported-java.md) - Supported Java packages and language features, green threads and the third-party libraries that run on TinyJVM
-- [Desktop GUI (tinyjvm.gui, host)](docs/desktop-gui.md) - Widgets written in Java on a small C++ device layer
-- [Tests](docs/tests.md) - The host test suite (CTest)
-- [Java class library](docs/java-class-library.md) - The embedded Java class library
+- [Loading classes](https://github.com/pschatzmann/TinyJVM/wiki/Loading-classes) - Embedding classes, class sources, SD card and JAR archives
+- [Memory](https://github.com/pschatzmann/TinyJVM/wiki/Memory) - Where classes, bytecode and objects live, the object heap and PSRAM, the garbage collector and code swapping
+- [Hardware](https://github.com/pschatzmann/TinyJVM/wiki/Hardware) - Binding C++ functions to Java `native` methods, the Arduino API (pins, PWM, SPI, I2C, `delay()`) and audio output
+- [Networking](https://github.com/pschatzmann/TinyJVM/wiki/Networking) - java.net on the BSD sockets or the Arduino network classes, the NanoHTTPD server on the host and TLS
+- [Supported Java](https://github.com/pschatzmann/TinyJVM/wiki/Supported-Java) - Supported Java packages and language features, green threads and the third-party libraries that run on TinyJVM
+- [Desktop GUI (tinyjvm.gui, host)](https://github.com/pschatzmann/TinyJVM/wiki/Desktop-GUI) - Widgets written in Java on a small C++ device layer
+- [Tests](https://github.com/pschatzmann/TinyJVM/wiki/Tests) - The host test suite (CTest)
+- [Java class library](https://github.com/pschatzmann/TinyJVM/wiki/Java-class-library) - The embedded Java class library
 - [Javadoc API reference](https://pschatzmann.github.io/TinyJVM/api/) - Generated reference for the Java class library
-- [Potential improvements](docs/improvements.md) - Known limits and the changes that would address them
+- [Potential improvements](https://github.com/pschatzmann/TinyJVM/wiki/Potential-improvements) - Known limits and the changes that would address them
 
 ## Sponsor Me
 

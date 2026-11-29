@@ -179,7 +179,7 @@ set(TJVM_LIBRARY_JARS
   "javax.servlet-api-4.0.1.jar|javax/servlet/javax.servlet-api/4.0.1|a27082684a2ff0bf397666c3943496c44541d1ca")
 
 # PgTest needs a PostgreSQL server on 127.0.0.1:55432 (for example the docker container described in
-# docs/tests.md). It is off by default, so the default build does not need a server or the driver jar.
+# the wiki page Tests: https://github.com/pschatzmann/TinyJVM/wiki/Tests). It is off by default, so the default build does not need a server or the driver jar.
 option(TJVM_POSTGRES_TESTS "Run PgTest against a PostgreSQL server on 127.0.0.1:55432" OFF)
 if(TJVM_POSTGRES_TESTS)
   list(APPEND TJVM_LIBRARY_JARS

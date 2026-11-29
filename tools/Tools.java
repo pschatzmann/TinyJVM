@@ -11,7 +11,7 @@
 //   embed-app      embed only the classes a program reaches (a per-program header)
 //   classes        compile lib/java into bin/classes (the library classes, shared by the sketches)
 //   tzdb           generate src/tinyjvm/TzdbData.h from the ThreeTen-Backport jar
-//   sketches       build the Arduino sketches under examples/ (--compile FQBN, --upload PORT; see docs/build-and-flash.md)
+//   sketches       build the Arduino sketches under examples/ (--compile FQBN, --upload PORT; see the wiki page Build-and-flash: https://github.com/pschatzmann/TinyJVM/wiki/Build-and-flash)
 //   vendor-closure list the dependency closure of Java sources in a tree
 //   ui-click       click inside the desktop GUI window (X11, for manual checks)
 
@@ -78,7 +78,7 @@ public final class Tools {
     static void usage() {
         System.err.println("usage: java tools/Tools.java <class2header|closure|check-closure|embed-app|classes|tzdb|"
                 + "sketches|vendor-closure|ui-click> [options]");
-        System.err.println("  see the header of tools/Tools.java and docs/build-and-flash.md");
+        System.err.println("  see the header of tools/Tools.java and the wiki page Build-and-flash: https://github.com/pschatzmann/TinyJVM/wiki/Build-and-flash");
     }
 
     // ---- The repository ----------------------------------------------------------------------------------
