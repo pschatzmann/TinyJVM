@@ -276,4 +276,23 @@ inline void defaultHeapFree(void* p) {
 // Releases memory from codeAlloc() (and null is ignored).
 inline void codeFree(void* p) { defaultHeapFree(p); }
 
+/**
+ * A standard allocator that places its memory like the object heap: in the PSRAM region or the hardware PSRAM
+ * when there is some, else in internal RAM. For large buffers of the VM that are not Java objects, e.g.
+ * std::vector<uint8_t, PsramAllocator<uint8_t>>.
+ */
+template <typename T>
+struct PsramAllocator {
+  using value_type = T;
+  PsramAllocator() = default;
+  template <typename U>
+  PsramAllocator(const PsramAllocator<U>&) {}
+  T* allocate(size_t n) { return static_cast<T*>(taggedAlloc(n * sizeof(T), true)); }
+  void deallocate(T* p, size_t) { defaultHeapFree(p); }
+  template <typename U>
+  bool operator==(const PsramAllocator<U>&) const { return true; }
+  template <typename U>
+  bool operator!=(const PsramAllocator<U>&) const { return false; }
+};
+
 }  // namespace TinyJVM

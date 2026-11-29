@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "Log.h"
+#include "Psram.h"
 #include "Types.h"
 
 namespace TinyJVM {
@@ -164,13 +165,19 @@ class CombinedClassSource : public ClassSource {
  * The root is the directory of the class tree, the layout the build tools produce (bin/classes on the host, and
  * the same folder copied to the card): java/lang/Integer.class is found at "<root>java/lang/Integer.class".
  * The default root is /classes/. A root without the trailing '/' gets one.
+ *
+ * The files are read into one buffer, in PSRAM when the board has some (PsramAllocator), which grows to the
+ * largest class and is then reused: there is no allocation per class, so loading many classes does not
+ * fragment the heap. The bytes are not owned by the caller and stay valid until the next fetch from this
+ * source (the VM parses or copies them before it fetches again). `reserve` sizes the buffer up front.
  */
 template <typename FS>
 class FileClassSource : public ClassSource {
  public:
   static constexpr const char* kDefaultRoot = "/classes/";
 
-  FileClassSource(FS& fs, const char* root = kDefaultRoot) : fs_(fs) {
+  FileClassSource(FS& fs, const char* root = kDefaultRoot, size_t reserve = 0) : fs_(fs) {
+    if (reserve) buffer_.reserve(reserve);
     size_t n = strlen(root);
     if (n > sizeof(dir_) - 2) n = sizeof(dir_) - 2;
     memcpy(dir_, root, n);
@@ -199,11 +206,8 @@ class FileClassSource : public ClassSource {
     auto file = fs_.open(path);
     if (!file) return false;
     size_t size = static_cast<size_t>(file.size());
-    uint8_t* buf = static_cast<uint8_t*>(malloc(size ? size : 1));
-    if (!buf) {
-      file.close();
-      return false;
-    }
+    if (buffer_.size() < size) buffer_.resize(size);  // grows to the largest class, never shrinks
+    uint8_t* buf = buffer_.data();
     size_t got = 0;
     while (got < size) {
       // Arduino's File::read() returns an int: -1 on error, 0 at the end. Test it as signed,
@@ -213,18 +217,16 @@ class FileClassSource : public ClassSource {
       got += static_cast<size_t>(n);
     }
     file.close();
-    if (got != size) {
-      free(buf);
-      return false;
-    }
+    if (got != size) return false;
     out.data = buf;
     out.len = size;
-    out.owned = true;
+    out.owned = false;  // the buffer of the source: valid until the next fetch
     return true;
   }
 
   FS& fs_;
   char dir_[96];
+  std::vector<uint8_t, PsramAllocator<uint8_t>> buffer_;
 };
 
 }  // namespace TinyJVM
