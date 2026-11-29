@@ -4,6 +4,7 @@
 #pragma once
 
 #include "Psram.h"  // codeAlloc / codeFree: where the bytecode of a class is kept
+#include "StringPool.h"
 #include "Types.h"
 
 namespace TinyJVM {
@@ -117,22 +118,29 @@ inline char* copyCStr(const char* src) {
 
 // Frees a class with everything copied into it: its names, constant pool strings, members,
 // code and statics. The lambda info (if any) is the caller's to free: this is also the release of
-// a class that failed to parse, which has none.
-inline void freeClass(ClassInfo* c) {
-  free(c->name);
-  free(c->superName);
-  for (char* s : c->interfaceNames) free(s);
-  for (CpEntry& e : c->cp) free(e.str);
+// a class that failed to parse, which has none. The strings of `pool` (when the class was parsed with one)
+// stay: they belong to the pool, and other classes share them.
+inline void freeClass(ClassInfo* c, const StringPool* pool = nullptr) {
+  auto freeText = [pool](char* s) {
+    if (s && !(pool && pool->owns(s))) free(s);
+  };
+  freeText(c->name);
+  freeText(c->superName);
+  for (char* s : c->interfaceNames) freeText(s);
+  for (CpEntry& e : c->cp) {
+    if (e.tag == 1) freeText(e.str);  // Utf8
+    if ((e.tag == 10 || e.tag == 11) && e.res) delete static_cast<CallSite*>(e.res);  // method references
+  }
   for (FieldInfo* f : c->fields) {
-    free(f->name);
-    free(f->desc);
+    freeText(f->name);
+    freeText(f->desc);
     delete f->annotations;
     delete f->signature;
     delete f;
   }
   for (MethodInfo* m : c->methods) {
-    free(m->name);
-    free(m->desc);
+    freeText(m->name);
+    freeText(m->desc);
     codeFree(m->code);  // null when the code is swapped out
     codeFree(m->exc);
     delete m->annotations;
@@ -155,7 +163,7 @@ using detail::copyCStr;
 
 // ---- annotations (JVMS 4.7.16): read with the constant pool of the class, from a reader bounded to the attribute
 inline const char* cpText(const ClassInfo* c, uint16_t idx) {
-  return idx < c->cp.size() && c->cp[idx].str ? c->cp[idx].str : "";
+  return idx < c->cp.size() && c->cp[idx].tag == 1 && c->cp[idx].str ? c->cp[idx].str : "";
 }
 inline bool readAnnotationData(detail::ByteReader& r, const ClassInfo* c, AnnotationData& out, int depth);
 inline bool readElementValue(detail::ByteReader& r, const ClassInfo* c, ElementValue& ev, int depth) {
@@ -257,7 +265,13 @@ inline std::vector<std::vector<AnnotationData>>* readParamAnnotations(const uint
 // Parses a class file. On success returns a new ClassInfo (classes are never
 // freed; the runtime keeps them for its whole lifetime). On failure returns
 // nullptr and sets `error` to a static description.
-inline ClassInfo* parseClassFile(const uint8_t* data, size_t len, const char*& error) {
+// `pool`, when given, keeps the strings of the class (once per VM, see StringPool.h); else each is copied with
+// malloc. A class parsed with a pool is freed with freeClass(c, pool).
+inline ClassInfo* parseClassFile(const uint8_t* data, size_t len, const char*& error, StringPool* pool = nullptr) {
+  auto text = [pool](const char* s, size_t n) -> char* {
+    return pool ? pool->intern(s, n) : detail::copyBytesZ(reinterpret_cast<const uint8_t*>(s), n);
+  };
+  auto textOf = [&text](const char* s) -> char* { return text(s, strlen(s)); };
   using namespace detail;
   ByteReader r{data, len, 0, true};
   error = nullptr;
@@ -300,7 +314,7 @@ inline ClassInfo* parseClassFile(const uint8_t* data, size_t len, const char*& e
           r.ok = false;
           break;
         }
-        e.str = copyBytesZ(data + r.off, n);
+        e.str = text(reinterpret_cast<const char*>(data + r.off), n);
         r.skip(n);
         break;
       }
@@ -340,13 +354,13 @@ inline ClassInfo* parseClassFile(const uint8_t* data, size_t len, const char*& e
   }
   if (!r.ok) {
     if (!error) error = "truncated constant pool";
-    freeClass(c);
+    freeClass(c, pool);
     return nullptr;
   }
 
   auto utf8 = [&](uint16_t idx) -> const char* {
     if (idx == 0 || idx >= cpCount) return "";
-    return c->cp[idx].str ? c->cp[idx].str : "";
+    return c->cp[idx].tag == 1 && c->cp[idx].str ? c->cp[idx].str : "";
   };
   auto className = [&](uint16_t idx) -> const char* {
     if (idx == 0 || idx >= cpCount) return "";
@@ -357,12 +371,12 @@ inline ClassInfo* parseClassFile(const uint8_t* data, size_t len, const char*& e
   c->flags = r.u2();
   uint16_t thisIdx = r.u2();
   uint16_t superIdx = r.u2();
-  c->name = copyCStr(className(thisIdx));
-  if (superIdx) c->superName = copyCStr(className(superIdx));
+  c->name = textOf(className(thisIdx));
+  if (superIdx) c->superName = textOf(className(superIdx));
 
   uint16_t ifaceCount = r.u2();
   for (uint16_t i = 0; i < ifaceCount && r.ok; i++) {
-    c->interfaceNames.push_back(copyCStr(className(r.u2())));
+    c->interfaceNames.push_back(textOf(className(r.u2())));
   }
 
   // ---- fields -----------------------------------------------------------
@@ -371,8 +385,8 @@ inline ClassInfo* parseClassFile(const uint8_t* data, size_t len, const char*& e
     FieldInfo* f = new FieldInfo();
     memset(f, 0, sizeof(FieldInfo));
     f->flags = r.u2();
-    f->name = copyCStr(utf8(r.u2()));
-    f->desc = copyCStr(utf8(r.u2()));
+    f->name = textOf(utf8(r.u2()));
+    f->desc = textOf(utf8(r.u2()));
     f->owner = c;
     f->type = descriptorToType(f->desc[0]);
     f->width = (f->type == T_LONG || f->type == T_DOUBLE) ? 2 : 1;
@@ -402,8 +416,8 @@ inline ClassInfo* parseClassFile(const uint8_t* data, size_t len, const char*& e
     MethodInfo* m = new MethodInfo();
     memset(m, 0, sizeof(MethodInfo));
     m->flags = r.u2();
-    m->name = copyCStr(utf8(r.u2()));
-    m->desc = copyCStr(utf8(r.u2()));
+    m->name = textOf(utf8(r.u2()));
+    m->desc = textOf(utf8(r.u2()));
     m->owner = c;
     parseMethodDescriptor(m->desc, m->argSlots, m->retSlots, m->retType);
     uint16_t attrCount = r.u2();
@@ -542,7 +556,7 @@ inline ClassInfo* parseClassFile(const uint8_t* data, size_t len, const char*& e
 
   if (!r.ok || !c->name) {
     if (!error) error = "malformed class file";
-    freeClass(c);
+    freeClass(c, pool);
     return nullptr;
   }
   return c;

@@ -217,19 +217,40 @@ struct Object {
 };
 
 /**
- * Constant pool entry. `res` caches the resolved target (ClassInfo*,
- * FieldInfo*, MethodInfo*, or the interned Object* for String constants).
+ * The resolution of a Methodref or InterfaceMethodref entry: the method, and the inline cache of the virtual
+ * calls made through it (the receiver class last seen and its implementation). Made when the entry is first
+ * resolved, so only the call sites that run have one.
  */
+struct CallSite {
+  MethodInfo* method;
+  ClassInfo* cacheCls;
+  MethodInfo* cacheM;
+};
+
+/**
+ * Constant pool entry: 16 bytes. A class has one per constant (often thousands), so the payload is a union:
+ * an entry uses only the member of its tag.
+ *   Utf8 (1)                             str: the text (modified UTF-8, NUL terminated)
+ *   Integer, Float, Long, Double         num: the bits (Integer and Float in the low 32)
+ *   Class, String                        res: the ClassInfo*, or the interned String object
+ *   Fieldref                             res: the FieldInfo*
+ *   Methodref, InterfaceMethodref        res: the CallSite* (the method and the virtual call cache)
+ *   InvokeDynamic                        res: the generated lambda class
+ * res is null until the entry is resolved. Packed to 4 bytes, so that num needs no 8-byte alignment.
+ */
+#pragma pack(push, 4)
 struct CpEntry {
   uint8_t tag;
   uint16_t a;  // first index operand (class, name, ...)
   uint16_t b;  // second index operand (name-and-type, ...)
-  uint64_t num;
-  char* str;  // Utf8 payload (modified UTF-8, NUL terminated)
-  void* res;
-  ClassInfo* cacheCls;  // inline cache for virtual calls
-  MethodInfo* cacheM;
+  union {
+    uint64_t num;
+    char* str;
+    void* res;
+  };
 };
+#pragma pack(pop)
+static_assert(sizeof(CpEntry) == 16, "a constant pool entry is 16 bytes");
 
 /**
  * One entry of a method's exception table: the bytecode range it covers, its handler, and the type it catches.

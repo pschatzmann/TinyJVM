@@ -102,7 +102,7 @@ inline void VM::setError(const char* fmt, ...) {
 inline ClassInfo* VM::defineClass(const uint8_t* data, size_t len) {
   clearError();
   const char* err = nullptr;
-  ClassInfo* c = parseClassFile(data, len, err);
+  ClassInfo* c = parseClassFile(data, len, err, &strings_);
   if (!c) {
     setError("cannot define class: %s", err ? err : "malformed class file");
     return nullptr;
@@ -119,12 +119,29 @@ inline ClassInfo* VM::findClass(const char* name) {
   clearError();
   if (ClassInfo* c = loadedClass(name)) return linkClass(c) ? c : nullptr;
   if (name[0] == '[') return arrayClassFor(name);
+#if TJVM_EXCEPTIONS
+  // Loading a class allocates its metadata (constant pool, methods, ...) with new and std::vector: when the
+  // memory runs out, that is an OutOfMemoryError for the program, not the end of it.
+  try {
+    return loadClass(name);
+  } catch (const std::bad_alloc&) {
+    setError("out of memory while loading class %s", name);
+    outOfMemory_ = true;
+    pending_ = oomError_;
+    return nullptr;
+  }
+#else
+  return loadClass(name);
+#endif
+}
 
+// findClass for a class that is not loaded yet: from the first source that has it.
+inline ClassInfo* VM::loadClass(const char* name) {
   for (ClassSource* src : sources_) {
     ClassBytes bytes = {nullptr, 0, false};
     if (!src->fetch(name, bytes)) continue;
     const char* err = nullptr;
-    ClassInfo* c = parseClassFile(bytes.data, bytes.len, err);
+    ClassInfo* c = parseClassFile(bytes.data, bytes.len, err, &strings_);
     if (bytes.owned) free(const_cast<uint8_t*>(bytes.data));
     if (!c) {
       setError("cannot load class %s: %s", name, err ? err : "malformed class file");
@@ -417,6 +434,13 @@ inline void VM::bindNative(const char* cls, const char* name, const char* desc, 
 // NoClassDefFoundError for `name`. When the class exists but its supertypes
 // do not, the message names the missing supertype (the cause of the failure).
 inline bool VM::throwMissingClass(const char* name) {
+  if (outOfMemory_ || pending_ == oomError_) {
+    // findClass (perhaps of a supertype) ran out of memory: the OutOfMemoryError is pending, and a message
+    // would need memory too
+    outOfMemory_ = false;
+    pending_ = oomError_;
+    return false;
+  }
   std::string message = name;
   if (lastMissingClass_) message += std::string(" (missing supertype: ") + lastMissingClass_ + ")";
   return throwNew("java/lang/NoClassDefFoundError", message.c_str());
@@ -439,7 +463,7 @@ inline ClassInfo* VM::resolveClassRef(ClassInfo* owner, uint16_t idx) {
 
 inline MethodInfo* VM::resolveMethodRef(ClassInfo* owner, uint16_t idx) {
   CpEntry& e = owner->cp[idx];
-  if (e.res) return static_cast<MethodInfo*>(e.res);
+  if (e.res) return static_cast<CallSite*>(e.res)->method;
   ClassInfo* c = resolveClassRef(owner, e.a);
   if (!c) return nullptr;
   const CpEntry& nt = owner->cp[e.b];
@@ -458,7 +482,7 @@ inline MethodInfo* VM::resolveMethodRef(ClassInfo* owner, uint16_t idx) {
     throwNew("java/lang/NoSuchMethodError", what.c_str());
     return nullptr;
   }
-  e.res = m;
+  e.res = new CallSite{m, nullptr, nullptr};
   return m;
 }
 
@@ -620,6 +644,25 @@ inline void VM::describeException(char* buf, size_t cap) {
   if (cap == 0) return;
   buf[0] = 0;
   if (!pending_) return;
+  if (pending_ == oomError_) {
+    // no Java code and no allocations: there may be no memory left
+    snprintf(buf, cap, "java.lang.OutOfMemoryError");
+    return;
+  }
+#if TJVM_EXCEPTIONS
+  Object* pending = pending_;
+  try {
+    describeExceptionText(buf, cap);
+  } catch (const std::bad_alloc&) {
+    pending_ = pending;  // the exception stays pending; its text needed more memory than there is
+    snprintf(buf, cap, "%s (no memory for its message)", pending->cls->name);
+  }
+#else
+  describeExceptionText(buf, cap);
+#endif
+}
+
+inline void VM::describeExceptionText(char* buf, size_t cap) {
   std::string name = pending_->cls->name;
   for (char& ch : name) {
     if (ch == '/') ch = '.';

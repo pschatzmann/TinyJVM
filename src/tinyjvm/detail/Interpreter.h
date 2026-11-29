@@ -452,6 +452,9 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
   }                                                                       \
   break;
 
+#if TJVM_EXCEPTIONS
+  try {
+#endif
   for (;;) {
     opPc = pc;
     uint32_t next = opPc + 1;
@@ -992,14 +995,14 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
           NPE_CHECK(recv);
           MethodInfo* target = ref;
           if (op != 183) {
-            CpEntry& e = owner->cp[idx];
-            if (e.cacheCls == recv->cls) {
-              target = e.cacheM;
+            CallSite* cs = static_cast<CallSite*>(owner->cp[idx].res);  // set by resolveMethodRef above
+            if (cs->cacheCls == recv->cls) {
+              target = cs->cacheM;
             } else {
               target = findVirtual(recv->cls, ref->name, ref->desc);
               if (!target) THROWM("java/lang/AbstractMethodError", ref->name);
-              e.cacheCls = recv->cls;
-              e.cacheM = target;
+              cs->cacheCls = recv->cls;
+              cs->cacheM = target;
             }
           }
           if (target->flags & ACC_NATIVE || !target->hasCode) {
@@ -1236,6 +1239,15 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
       goto unwind;
     }
   }
+#if TJVM_EXCEPTIONS
+  } catch (const std::bad_alloc&) {
+    // An allocation of the VM failed (a frame, a class, a string, ...): the program gets an OutOfMemoryError
+    // and the frames of this call are left, as for any exception that is not caught here.
+    pending_ = oomError_;
+    while (frames_.size() > stop) leaveFrame(false);
+    return ExecResult::Failed;
+  }
+#endif
 
 #undef THROWM
 #undef NPE_CHECK

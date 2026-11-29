@@ -3,6 +3,7 @@
 #pragma once
 
 #include <algorithm>
+#include <new>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -166,6 +167,8 @@ class VM {
   // Finds a class by internal name, loading it from the sources if needed.
   // Does not raise a Java exception on failure.
   ClassInfo* findClass(const char* internalName);
+  // findClass for a class that is not loaded yet (the part that can run out of memory).
+  ClassInfo* loadClass(const char* internalName);
   // Runs a static method from C++. `args` holds argSlots values; `ret` receives
   // retSlots values. Returns false when an exception is pending.
   bool invokeStatic(const char* cls, const char* name, const char* desc,
@@ -181,6 +184,7 @@ class VM {
   Object* pendingException() const { return pending_; }
   // Writes "java.lang.Foo: message" for the pending exception into buf.
   void describeException(char* buf, size_t cap);
+  void describeExceptionText(char* buf, size_t cap);  // describeException without the memory checks
   // The reason of the last failed class lookup or definition (for example "class not found: a/B"), or
   // nullptr if there is none. Each class lookup clears it first.
   const char* lastError() const { return lastErrorText_[0] ? lastErrorText_ : nullptr; }
@@ -302,6 +306,7 @@ class VM {
   Object* oomError_;  // pre-allocated so out-of-memory can always be raised
   char lastErrorText_[160] = {0};
   const char* lastMissingClass_ = nullptr;  // class that failed to link, if any
+  bool outOfMemory_ = false;  // findClass failed for lack of memory (OutOfMemoryError pending)
   OutputFn output_;
   MillisFn clock_;
   DelayFn delay_;
@@ -369,10 +374,12 @@ class VM {
   MethodInfo* polymorphicRef(ClassInfo* c, const char* name, const char* desc);
   size_t threadStackSlots_ = TJVM_THREAD_STACK_SLOTS;  // value stack of a new thread (see the constructor)
   std::vector<MethodInfo*> polymorphicRefs_;  // the copies made by polymorphicRef, freed with the VM
-  std::vector<void*> mhTargets_;
+  std::vector<void*> mhTargets_;  // the MethodHandleTarget records (detail/MethodHandles.h), freed with the VM
   // The java.io files the program has open (FileSystem handles): the ones it does not close are closed with
   // the VM, because a device can have only a few files open (5 on an ESP32's SD card by default).
-  std::vector<int> openFiles_;  // the MethodHandleTarget records (detail/MethodHandles.h), freed with the VM
+  std::vector<int> openFiles_;
+  // The strings of the parsed classes, once each (StringPool.h); freed after the classes, with the VM.
+  StringPool strings_;
   bool invokePolymorphic(MethodInfo* ref, Slot* base);
 
   // Execution (detail/Interpreter.h)
@@ -480,10 +487,10 @@ namespace detail {
 // Frees one class with everything it owns: its lambda info, the info of a generated annotation class,
 // then the class itself (freeClass in
 // ClassParser.h). Classes are kept for the life of the VM, so this runs only in ~VM().
-inline void destroyClass(ClassInfo* c) {
+inline void destroyClass(ClassInfo* c, const StringPool* strings) {
   delete static_cast<LambdaInfo*>(c->lambda);
   if (c->annotation) builtins::deleteAnnotationClass(c->annotation);
-  freeClass(c);
+  freeClass(c, strings);
 }
 
 }  // namespace detail
@@ -510,11 +517,11 @@ inline VM::~VM() {
     free(b.name);
     free(b.desc);
   }
-  for (ClassInfo* c : classes_) detail::destroyClass(c);
+  for (ClassInfo* c : classes_) detail::destroyClass(c, &strings_);
   // The pseudo classes of the primitive types (int.class, ...) are kept apart from classes_; a
   // class that is in both lists is freed once, through classes_ above.
   for (ClassInfo* p : primitiveClasses_) {
-    if (std::find(classes_.begin(), classes_.end(), p) == classes_.end()) detail::destroyClass(p);
+    if (std::find(classes_.begin(), classes_.end(), p) == classes_.end()) detail::destroyClass(p, &strings_);
   }
   // The call-site copies of MethodHandle.invoke/invokeExact own only their descriptor.
   for (MethodInfo* m : polymorphicRefs_) {

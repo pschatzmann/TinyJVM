@@ -53,6 +53,12 @@
 #define TJVM_NOINLINE
 #endif
 
+// C++ exceptions are on (the ESP32 core and host compilers; some Arduino cores turn them off): an allocation
+// that fails while a class is loaded then raises OutOfMemoryError in Java instead of aborting the program.
+#if defined(__cpp_exceptions) || defined(__EXCEPTIONS)
+#define TJVM_EXCEPTIONS 1
+#endif
+
 // The value stack (locals and operands of all frames) of the main thread, in 32-bit slots.
 #ifndef TJVM_STACK_SLOTS
 #define TJVM_STACK_SLOTS 2048
