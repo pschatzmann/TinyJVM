@@ -148,7 +148,7 @@ inline int runCanvasMain(TinyJVM::ClassSource& classes, CanvasDevice& canvas, co
   if (!ok) {
     char desc[256];
     vm.describeException(desc, sizeof(desc));
-    fprintf(stderr, "uncaught exception: %s\n", desc[0] ? desc : "unknown");
+    TJVM_LOG_ERROR("uncaught exception: %s", desc[0] ? desc : "unknown");
     return 1;
   }
   return 0;

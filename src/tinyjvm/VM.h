@@ -10,6 +10,7 @@
 
 #include "Audio.h"
 #include "Hal.h"
+#include "Log.h"
 #include "FileSystem.h"
 #ifdef TJVM_FS_POSIX
 #include "PosixFileSystem.h"
@@ -178,8 +179,13 @@ class VM {
   Object* pendingException() const { return pending_; }
   // Writes "java.lang.Foo: message" for the pending exception into buf.
   void describeException(char* buf, size_t cap);
-  const char* lastError() const { return lastError_; }
+  // The reason of the last failed class lookup or definition (for example "class not found: a/B"), or
+  // nullptr if there is none. Each class lookup clears it first.
+  const char* lastError() const { return lastErrorText_[0] ? lastErrorText_ : nullptr; }
   const char* missingClass() const { return lastMissingClass_; }
+  // Sets the text of lastError() (printf style, truncated to the buffer).
+  void setError(const char* fmt, ...);
+  void clearError() { lastErrorText_[0] = '\0'; }
 
   // ---- heap ---------------------------------------------------------------
   Heap& heap() { return heap_; }
@@ -292,7 +298,7 @@ class VM {
   uint32_t maxDepth_;
   Object* pending_;
   Object* oomError_;  // pre-allocated so out-of-memory can always be raised
-  const char* lastError_;
+  char lastErrorText_[160] = {0};
   const char* lastMissingClass_ = nullptr;  // class that failed to link, if any
   OutputFn output_;
   MillisFn clock_;

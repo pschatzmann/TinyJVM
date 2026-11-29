@@ -191,7 +191,7 @@ inline void VM::runSlice(JavaThread* t) {
     // An exception that leaves run() ends the thread, as in the JDK.
     char text[256];
     describeException(text, sizeof(text));
-    fprintf(stderr, "Exception in thread \"%s\" %s\n", threadName(t).c_str(), text);
+    TJVM_LOG_ERROR("Exception in thread \"%s\" %s", threadName(t).c_str(), text);
     clearException();
   }
   t->state = ThreadState::Terminated;
@@ -271,7 +271,7 @@ inline bool VM::runThreads(JavaThread* until, size_t stop, bool outer) {
       switchTo(until);
       throwNew("java/lang/InternalError", "deadlock: no thread can run");
     } else {
-      lastError_ = "deadlock: no thread can run";
+      setError("deadlock: no thread can run");
     }
     return false;
   }

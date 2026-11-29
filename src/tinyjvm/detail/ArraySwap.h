@@ -112,7 +112,12 @@ inline uint8_t* VM::faultArray(Object* o) {
     got += static_cast<size_t>(n);
   }
   if (handle >= 0) fs->close(handle);
-  if (!ok) abort();  // the swap file is gone or the heap is exhausted: the VM cannot go on
+  if (!ok) {
+    // The swap file is gone or the heap is exhausted, and the VM cannot go on: say why, then stop.
+    TJVM_LOG_ERROR("array swap: cannot read %s back (%u bytes); the swap file is missing or the heap is exhausted",
+                   path.c_str(), static_cast<unsigned>(r.bytes));
+    abort();
+  }
   fs->remove(path.c_str());
   r.swapped = false;
   arrayResident_ += r.bytes;

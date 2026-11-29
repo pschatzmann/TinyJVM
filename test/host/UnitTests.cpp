@@ -597,7 +597,45 @@ static void testCombinedClassSource() {
   CHECK(many.sourceOf("app/A") == 0);
 }
 
+static int g_sinkCalls = 0;
+static TinyJVM::logging::Level g_sinkLevel = TinyJVM::logging::kDebug;
+static char g_sinkText[256];
+
+static void captureSink(TinyJVM::logging::Level level, const char* text) {
+  g_sinkCalls++;
+  g_sinkLevel = level;
+  snprintf(g_sinkText, sizeof(g_sinkText), "%s", text);
+}
+
+// The sink gets the messages up to TJVM_LOG_LEVEL; lastError() names the class and is cleared by the next lookup.
+static void testLogAndErrors() {
+  TinyJVM::logging::SinkFn previous = TinyJVM::logging::sink();
+  TinyJVM::logging::setSink(captureSink);
+  g_sinkCalls = 0;
+  TJVM_LOG_ERROR("failed %d", 7);
+  CHECK(g_sinkCalls == 1);
+  CHECK(g_sinkLevel == TinyJVM::logging::kError);
+  CHECK(strcmp(g_sinkText, "failed 7") == 0);
+  TJVM_LOG_WARNING("not compiled in at level 1");
+  TJVM_LOG_DEBUG("not compiled in at level 1");
+  CHECK(g_sinkCalls == 1);
+  TinyJVM::logging::setSink(nullptr);
+  TJVM_LOG_ERROR("discarded");  // no sink: nothing happens
+  TinyJVM::logging::setSink(previous);
+
+  VM vm;
+  CHECK(vm.lastError() == nullptr);
+  CHECK(vm.findClass("does/not/Exist") == nullptr);
+  CHECK(vm.lastError() != nullptr && strstr(vm.lastError(), "does/not/Exist") != nullptr);
+  CHECK(vm.findClass("also/Missing") == nullptr);
+  CHECK(strstr(vm.lastError(), "also/Missing") != nullptr);
+  CHECK(strstr(vm.lastError(), "does/not") == nullptr);  // the old message is gone
+  CHECK(!vm.invokeStatic("no/Such", "main", "()V"));
+  CHECK(strstr(vm.lastError(), "no/Such") != nullptr);
+}
+
 int main() {
+  testLogAndErrors();
   testInflate();
   testJarLoader();
   testZipArchive();

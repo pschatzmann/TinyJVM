@@ -12,7 +12,6 @@ inline VM::VM()
       maxDepth_(TJVM_MAX_CALL_DEPTH),
       pending_(nullptr),
       oomError_(nullptr),
-      lastError_(nullptr),
       output_(defaultOutput),
       clock_(defaultMillis),
       delay_(defaultDelay),
@@ -75,15 +74,23 @@ inline ClassInfo* VM::makeShell(const char* name, const char* superName, uint16_
   return c;
 }
 
+inline void VM::setError(const char* fmt, ...) {
+  va_list ap;
+  va_start(ap, fmt);
+  vsnprintf(lastErrorText_, sizeof(lastErrorText_), fmt, ap);
+  va_end(ap);
+}
+
 inline ClassInfo* VM::defineClass(const uint8_t* data, size_t len) {
+  clearError();
   const char* err = nullptr;
   ClassInfo* c = parseClassFile(data, len, err);
   if (!c) {
-    lastError_ = err;
+    setError("cannot define class: %s", err ? err : "malformed class file");
     return nullptr;
   }
   if (loadedClass(c->name)) {
-    lastError_ = "duplicate class definition";
+    setError("duplicate class definition: %s", c->name);
     return nullptr;
   }
   registerClass(c);
@@ -91,6 +98,7 @@ inline ClassInfo* VM::defineClass(const uint8_t* data, size_t len) {
 }
 
 inline ClassInfo* VM::findClass(const char* name) {
+  clearError();
   if (ClassInfo* c = loadedClass(name)) return linkClass(c) ? c : nullptr;
   if (name[0] == '[') return arrayClassFor(name);
 
@@ -101,17 +109,17 @@ inline ClassInfo* VM::findClass(const char* name) {
     ClassInfo* c = parseClassFile(bytes.data, bytes.len, err);
     if (bytes.owned) free(const_cast<uint8_t*>(bytes.data));
     if (!c) {
-      lastError_ = err;
+      setError("cannot load class %s: %s", name, err ? err : "malformed class file");
       return nullptr;
     }
     if (strcmp(c->name, name) != 0) {
-      lastError_ = "class file name does not match request";
+      setError("class file for %s defines %s", name, c->name);
       return nullptr;
     }
     registerClass(c);
     return linkClass(c) ? c : nullptr;
   }
-  lastError_ = "class not found";
+  setError("class not found: %s", name);
   return nullptr;
 }
 
@@ -135,7 +143,7 @@ inline bool VM::linkClass(ClassInfo* c) {
     c->super = findClass(c->superName);
     if (!c->super) {
       c->state = CS_ERROR;
-      lastError_ = "missing superclass (see class name in the message)";
+      setError("cannot link %s: missing superclass %s", c->name, c->superName);
       lastMissingClass_ = c->superName;
       return false;
     }
@@ -146,7 +154,7 @@ inline bool VM::linkClass(ClassInfo* c) {
       ClassInfo* i = findClass(name);
       if (!i) {
         c->state = CS_ERROR;
-        lastError_ = "missing interface (see class name in the message)";
+        setError("cannot link %s: missing interface %s", c->name, name);
         lastMissingClass_ = name;
         return false;
       }
@@ -604,20 +612,17 @@ inline bool VM::runStatic(const char* cls, const char* method) {
 
 inline bool VM::invokeStatic(const char* cls, const char* name, const char* desc,
                              const Slot* args, Slot* ret) {
-  ClassInfo* c = findClass(cls);
-  if (!c) {
-    lastError_ = "class not found";
-    return false;
-  }
+  ClassInfo* c = findClass(cls);  // on failure its lastError() says why
+  if (!c) return false;
   MethodInfo* m = findMethod(c, name, desc);
   if (!m) {
-    lastError_ = "method not found";
+    setError("method not found: %s.%s%s", cls, name, desc);
     return false;
   }
   if (!initClass(c)) return false;
   Slot* base = stackTop_;
   if (base + m->argSlots + 1 > stackEnd_) {
-    lastError_ = "VM stack exhausted";
+    setError("VM stack exhausted calling %s.%s", cls, name);
     return false;
   }
   for (uint8_t i = 0; i < m->argSlots; i++) base[i] = args[i];
