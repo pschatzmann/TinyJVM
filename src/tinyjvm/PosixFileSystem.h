@@ -1,4 +1,5 @@
-// A FileSystem over the POSIX file API (host builds and tests).
+// A FileSystem over the POSIX file API (host builds and tests, and the ESP32, whose VFS has the SD card and
+// SPIFFS/LittleFS mounted under a path).
 #pragma once
 
 #include <dirent.h>
@@ -7,6 +8,9 @@
 #include <sys/time.h>
 #include <sys/types.h>
 #include <unistd.h>
+#if defined(ESP_PLATFORM)
+#include <utime.h>
+#endif
 
 #include <string.h>
 
@@ -64,11 +68,18 @@ class PosixFileSystem : public FileSystem {
   bool setMode(const char* path, int mode) override { return chmod(path, static_cast<mode_t>(mode & 07777)) == 0; }
 
   bool setLastModified(const char* path, int64_t millis) override {
+#if defined(ESP_PLATFORM)
+    // ESP-IDF has utime() (whole seconds) but not utimes().
+    struct utimbuf t;
+    t.actime = t.modtime = static_cast<time_t>(millis / 1000);
+    return utime(path, &t) == 0;
+#else
     struct timeval times[2];
     times[0].tv_sec = static_cast<time_t>(millis / 1000);  // the access time follows the modification time
     times[0].tv_usec = static_cast<suseconds_t>((millis % 1000) * 1000);
     times[1] = times[0];
     return utimes(path, times) == 0;
+#endif
   }
 
   bool rename(const char* from, const char* to) override { return ::rename(from, to) == 0; }

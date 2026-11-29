@@ -8,7 +8,7 @@ import tinyjvm.gui.IconButton;
 // the demo's Gui.run() only replaces the screen and returns (see Gui), so the launcher then adds a
 // home button to the demo's screen, in the top right corner of its app bar, which comes back here.
 public class Launcher {
-    private static final String[] TITLES = {"Demo", "Showcase", "Showcase 2", "Showcase 3", "Text input", "WiFi"};
+    private static final String[] TITLES = {"Demo", "Showcase", "Showcase 2", "Showcase 3", "Text input", "WiFi", "Files"};
     private static Container menu;
 
     // Starts demo `index` (an entry of TITLES).
@@ -19,7 +19,8 @@ public class Launcher {
             case 2: Showcase2.main(null); break;
             case 3: Showcase3.main(null); break;
             case 4: Showcase4.main(null); break;
-            default: WifiDemo.main(null); break;
+            case 5: WifiDemo.main(null); break;
+            default: FileDemo.main(null); break;
         }
         IconButton home = new IconButton(204, 2, 32, "close", IconButton.STANDARD);
         home.setOnClick(new Runnable() {
@@ -35,7 +36,7 @@ public class Launcher {
         menu.add(new AppBar(0, 0, 240, 36, "TinyJVM demos"));
         for (int i = 0; i < TITLES.length; i++) {
             final int index = i;
-            Button b = new Button(TITLES[i], 20, 46 + i * 44, 200, 36);
+            Button b = new Button(TITLES[i], 20, 44 + i * 39, 200, 33);
             b.setOnClick(new Runnable() {
                 public void run() {
                     try {

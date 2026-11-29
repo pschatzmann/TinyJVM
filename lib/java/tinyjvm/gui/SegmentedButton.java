@@ -11,6 +11,7 @@ public class SegmentedButton extends Widget {
     private static final int OUTLINE = 0x79747E;
     private static final int SELECTED = 0xE8DEF8;
     private static final int ON_SURFACE = 0x1D1B20;
+    private static final int SURFACE = 0xFEF7FF;
 
     private final ArrayList<String> segments = new ArrayList<String>();
     private int selected = -1;
@@ -37,32 +38,41 @@ public class SegmentedButton extends Widget {
         this.listener = listener;
     }
 
-    private int segmentWidth() {
-        return segments.isEmpty() ? width : width / segments.size();
-    }
-
     @Override
     protected void paint(int ox, int oy) {
         absX = ox + x;
         absY = oy + y;
         int n = segments.size();
         if (n == 0) return;
-        int sw = segmentWidth();
-        Canvas.fillRoundRect(absX, absY, width, height, height / 2, OUTLINE);
+        int radius = height / 2;
+        // The outline, and inside it the background of the segments: both round at the ends.
+        Canvas.fillRoundRect(absX, absY, width, height, radius, OUTLINE);
+        Canvas.fillRoundRect(absX + 1, absY + 1, width - 2, height - 2, radius - 1, SURFACE);
+        if (selected >= 0 && selected < n) {
+            // The inner shape, clipped to the selected segment: the end segments keep the round corners.
+            Canvas.clip(left(selected), absY, left(selected + 1) - left(selected), height);
+            Canvas.fillRoundRect(absX + 1, absY + 1, width - 2, height - 2, radius - 1, SELECTED);
+            Canvas.unclip();
+        }
+        int ty = absY + (height - Canvas.textHeight(Canvas.BODY)) / 2;
         for (int i = 0; i < n; i++) {
-            int sx = absX + i * sw;
-            int inset = i == 0 || i == n - 1 ? 1 : 0;
-            Canvas.fillRect(sx + 1, absY + 1, sw - 2, height - 2, i == selected ? SELECTED : 0xFEF7FF);
+            int sx = left(i);
+            int sw = left(i + 1) - sx;
+            if (i > 0) Canvas.fillRect(sx, absY + 1, 1, height - 2, OUTLINE);   // the divider
             String label = segments.get(i);
-            int tx = sx + (sw - Canvas.textWidth(Canvas.BODY, label)) / 2;
-            Canvas.text(Canvas.BODY, label, tx + inset * 0, absY + (height - Canvas.textHeight(Canvas.BODY)) / 2, ON_SURFACE);
+            Canvas.text(Canvas.BODY, label, sx + (sw - Canvas.textWidth(Canvas.BODY, label)) / 2, ty, ON_SURFACE);
         }
     }
 
+    // The absolute x of the left edge of segment i (i == the number of segments: the right edge of the widget).
+    private int left(int i) {
+        return absX + i * width / segments.size();
+    }
+
     private int indexAt(int px) {
-        int sw = segmentWidth();
-        int i = (px - absX) / sw;
-        return i >= 0 && i < segments.size() ? i : -1;
+        if (segments.isEmpty()) return -1;
+        int i = (px - absX) * segments.size() / width;
+        return px >= absX && i < segments.size() ? i : -1;
     }
 
     @Override
