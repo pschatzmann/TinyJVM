@@ -35,6 +35,16 @@
 #define TJVM_PSRAM_TARGET 1
 #endif
 
+// ESP32 with PSRAM: malloc()/new requests of at least this many bytes are placed in PSRAM (smaller ones
+// stay in internal RAM). The core's default is 4096, which leaves the many small allocations of the class
+// metadata in internal RAM: a program with a few hundred classes fills it, and Wi-Fi and lwIP then fail
+// with ESP_ERR_NO_MEM. The VM applies the limit when it is constructed and PSRAM is found; it is process
+// wide (heap_caps_malloc_extmem_enable). Memory that must be internal (DMA, ISR, Wi-Fi) is requested with
+// explicit capabilities and is not affected. -1 keeps the core's setting.
+#ifndef TJVM_PSRAM_MALLOC_LIMIT
+#define TJVM_PSRAM_MALLOC_LIMIT 0
+#endif
+
 // Operand/local stack shared by all frames, in 32-bit slots.
 #ifndef TJVM_STACK_SLOTS
 #define TJVM_STACK_SLOTS 2048

@@ -21,7 +21,11 @@ inline VM::VM()
       clsThrowable_(nullptr),
       clsPrintStream_(nullptr) {
   for (int i = 0; i < 13; i++) primArray_[i] = nullptr;
-  stack_ = static_cast<Slot*>(calloc(TJVM_STACK_SLOTS, sizeof(Slot)));
+#if TJVM_PSRAM_MALLOC_LIMIT >= 0
+  // Before the first allocation of the VM, so its metadata goes to PSRAM too (see Config.h).
+  Psram::setMallocLimit(TJVM_PSRAM_MALLOC_LIMIT);
+#endif
+  stack_ =static_cast<Slot*>(calloc(TJVM_STACK_SLOTS, sizeof(Slot)));
   stackEnd_ = stack_ + TJVM_STACK_SLOTS;
   stackTop_ = stack_;
   // The main thread runs on the VM's own stack.

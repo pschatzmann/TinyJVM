@@ -9,15 +9,17 @@
 //      (pmalloc/__psram_free, from the arduino-pico core).
 //   4. Internal RAM (malloc).
 //
-// Class metadata (ClassInfo, constant pools, bytecode) always stays in
-// internal RAM, because the interpreter touches it constantly and PSRAM is
-// slower. Only Java objects (instances and arrays) live in PSRAM.
+// Class metadata (ClassInfo, constant pools) is allocated with malloc/new. On ESP32 with PSRAM the VM
+// lowers the size from which malloc uses PSRAM (TJVM_PSRAM_MALLOC_LIMIT, Psram::setMallocLimit), so the
+// metadata of large programs does not exhaust internal RAM. Bytecode stays in internal RAM unless
+// VM::setCodeInPsram(true) is called.
 #pragma once
 
 #include "Config.h"
 
 #if defined(TJVM_PSRAM_ESP32)
 #include "esp32-hal-psram.h"  // ps_malloc, psramFound
+#include <esp_heap_caps.h>    // heap_caps_malloc_extmem_enable
 #endif
 
 #if defined(TJVM_PSRAM_PICO)
@@ -184,6 +186,20 @@ inline const char* activeBackendName() {
 #endif
   }
   return "internal RAM";
+}
+
+// ESP32 with PSRAM: malloc()/new requests of at least `limit` bytes go to PSRAM, smaller ones to internal
+// RAM (0: all of them to PSRAM). Process wide. Returns false when there is no hardware PSRAM, or on other
+// targets, where it does nothing.
+inline bool setMallocLimit(size_t limit) {
+#if defined(TJVM_PSRAM_ESP32)
+  if (!psramFound()) return false;
+  heap_caps_malloc_extmem_enable(limit);
+  return true;
+#else
+  (void)limit;
+  return false;
+#endif
 }
 
 inline void* allocHardware(size_t n) {
