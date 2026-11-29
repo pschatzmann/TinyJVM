@@ -604,7 +604,7 @@ public final class Tools {
         }
     }
 
-    /** The sketches: (name, entry class) for each example whose .ino includes JavaClasses.h. */
+    /** The sketches: (name, entry classes separated by commas) for each example whose .ino includes JavaClasses.h. */
     static List<String[]> sketches(List<String> names) throws IOException {
         List<String[]> out = new ArrayList<>();
         Path examples = root().resolve("examples");
@@ -618,13 +618,14 @@ public final class Tools {
             Path ino = d.resolve(name + ".ino");
             if (!Files.isRegularFile(ino) || (!names.isEmpty() && !names.contains(name))) continue;
             if (!include.matcher(new String(Files.readAllBytes(ino), StandardCharsets.UTF_8)).find()) continue;
-            List<Path> sources = javaSources(d);
-            if (sources.size() != 1) {
-                throw new IllegalStateException(name + ": a sketch has one Java source (its entry class), found "
-                        + sources.size());
+            // Every Java source of the folder is an entry class: a sketch can embed several programs (UiDemo).
+            List<String> entries = new ArrayList<>();
+            for (Path p : javaSources(d)) {
+                String f = p.getFileName().toString();
+                entries.add(f.substring(0, f.length() - ".java".length()));
             }
-            String entry = sources.get(0).getFileName().toString();
-            out.add(new String[] {name, entry.substring(0, entry.length() - ".java".length())});
+            if (entries.isEmpty()) throw new IllegalStateException(name + ": a sketch has at least one Java source");
+            out.add(new String[] {name, String.join(",", entries)});
         }
         return out;
     }
@@ -637,7 +638,7 @@ public final class Tools {
         }
     }
 
-    static void buildSketch(String name, Path d, String base, boolean asm, String fqbn, boolean desktop, String upload)
+    static void buildSketch(String name, Path d, String base /* the entry classes, comma separated */, boolean asm, String fqbn, boolean desktop, String upload)
             throws IOException, InterruptedException {
         Path build = d.resolve("build");
         // The downloaded jars are kept between builds.
@@ -663,15 +664,18 @@ public final class Tools {
             for (Path p : javaSources(d)) cmd.add(p.toString());
             run(cmd);
 
-            // The classes the entry class can load, copied under their names.
-            List<String> entries = new ArrayList<>(List.of(base));
+            // The classes the entry classes can load, copied under their names.
+            List<String> bases = List.of(base.split(","));
+            List<String> entries = new ArrayList<>(bases);
             for (String n : RUNTIME_CLASSES) {
                 if (Files.isRegularFile(binClasses().resolve(n + ".class"))) entries.add(n);
             }
             List<Path> classpath = new ArrayList<>(List.of(tmp, binClasses()));
             classpath.addAll(deps.classDirs);
             Map<String, Path> found = closure(classpath, entries);
-            if (!found.containsKey(base)) throw new IllegalStateException(name + ": class " + base + " was not compiled");
+            for (String b : bases) {
+                if (!found.containsKey(b)) throw new IllegalStateException(name + ": class " + b + " was not compiled");
+            }
             for (Map.Entry<String, Path> e : found.entrySet()) {
                 Path dst = classes.resolve(e.getKey() + ".class");
                 Files.createDirectories(dst.getParent());

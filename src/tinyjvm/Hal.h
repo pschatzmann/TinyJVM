@@ -63,6 +63,12 @@ class ArduinoHal {
 
 #if defined(ARDUINO)
 
+// pinMode and digitalWrite with int arguments, as in the Arduino reference. The call is unqualified and made at
+// namespace scope (not in the class, whose members of the same name would hide it), so it also finds the int
+// overloads that cores built on ArduinoCore-API (the Arduino-Emulator) declare in namespace arduino (Compat.h).
+inline void corePinMode(int pin, int mode) { pinMode(pin, mode); }
+inline void coreDigitalWrite(int pin, int value) { digitalWrite(pin, value); }
+
 // The Arduino core: the functions of the sketch API (pinMode, SPI, Wire, ...).
 class ArduinoCoreHal : public ArduinoHal {
  public:
@@ -71,8 +77,8 @@ class ArduinoCoreHal : public ArduinoHal {
   void pinMode(int pin, int mode) override { ::pinMode(pin, static_cast<PinMode>(mode)); }
   void digitalWrite(int pin, int value) override { ::digitalWrite(pin, static_cast<PinStatus>(value)); }
 #else
-  void pinMode(int pin, int mode) override { ::pinMode(pin, mode); }
-  void digitalWrite(int pin, int value) override { ::digitalWrite(pin, value); }
+  void pinMode(int pin, int mode) override { corePinMode(pin, mode); }
+  void digitalWrite(int pin, int value) override { coreDigitalWrite(pin, value); }
 #endif
   int digitalRead(int pin) override { return ::digitalRead(pin); }
   int analogRead(int pin) override { return ::analogRead(pin); }

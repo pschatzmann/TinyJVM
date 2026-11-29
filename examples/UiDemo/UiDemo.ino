@@ -1,48 +1,38 @@
 // The device of the tinyjvm.gui demos. The drawing, the text, the touch and the window events are the
-// CanvasDevice interface (src/tinyjvm/gui/CanvasDevice.h) and its implementations: SdlCanvas on the
-// desktop, TinyGpuCanvas on the ESP32-S3. The natives that connect the Java side to the device, and the
-// run loop, are in src/tinyjvm/gui/CanvasNatives.h. This sketch only chooses the board, the device and
-// the class files. The widgets, the colours and the meaning of the input are in Java
-// (lib/java/tinyjvm/gui).
+// CanvasDevice interface (src/tinyjvm/gui/CanvasDevice.h); PlatformCanvas is its implementation for the platform
+// (TinyGpuCanvas on the ESP32-S3, SdlCanvas on the desktop). The natives that connect the Java side to the device,
+// and the run loop, are in src/tinyjvm/gui/CanvasNatives.h. The widgets, the colours and the meaning of the input
+// are in Java (lib/java/tinyjvm/gui and the demos of this folder, which are embedded in JavaClasses.h).
+//
+// The sketch is the same on the device and on the desktop (built with the Arduino-Emulator); only the board differs.
+// ESP32-S3: the Hosyond 2.8" ESP32-S3 display (N16R8). Build with PSRAM enabled and a 3 MB app partition, e.g.
+//   java -cp <tools> Tools sketches UiDemo --compile esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,PartitionScheme=huge_app
+// The program that runs is TJVM_MAIN when that environment variable is set (the desktop: Demo, Showcase,
+// ...), else Launcher, the menu of all the demos.
 
 #include <TinyJVM.h>
+#include <TinyGPU.h>
+#include <TinyFonts.h>
 #include "tinyjvm/gui/CanvasNatives.h"
-#if defined(ESP32)
-#include "tinyjvm/gui/TinyGpuCanvas.h"
-#else
-#include "tinyjvm/gui/SdlCanvas.h"
-#include "tinyjvm/PosixFileSystem.h"
-#endif
-
-#include "tinyjvm/HostFS.h"
-
-#include <cstdio>
-#include <cstdlib>
+#include "tinyjvm/gui/PlatformCanvas.h"
+#include "JavaClasses.h"
 
 #if defined(ESP32)
-tinygpu::LCDBoardESP32S3_2_8Display board;
-TinyGpuCanvas canvas(board, 240, 320);
+tinygpu::LCDBoardESP32S3_2_8Display board;   // the Hosyond 2.8" ESP32-S3 display, 240x320
 #else
-tinygpu::LCDBoardDesktopSDL board(240, 320);
-SdlCanvas canvas(board, 240, 320);
+tinygpu::LCDBoardDesktopSDL board(240, 320);  // an SDL window of the same size
 #endif
+PlatformCanvas canvas(board);
+TinyJVM::ArrayClassSource classes(kClassTable, kClassCount);
 
-// setup() and loop() are the Arduino entry points; on the desktop (TJVM_DESKTOP) TinyJVM.h supplies main(), which
-// calls them.
 void setup() {
-  const char* dir = getenv("TJVM_CLASSES");
+  Serial.begin(115200);
+  TinyJVM::logging::setSink(TinyJVM::logging::serialSink);
   const char* mainClass = getenv("TJVM_MAIN");
-  if (!dir) {
-    fprintf(stderr, "set TJVM_CLASSES to the directory of the class files\n");
-    exit(2);
-  }
-#if !defined(ESP32)
-  static TinyJVM::PosixFileSystem posixFs;
-  TinyJVM::setFileSystem(&posixFs);
-#endif
-  TinyJVM::HostFS fs(dir);
-  TinyJVM::FileClassSource<TinyJVM::HostFS> source(fs, "/");
-  exit(tinyjvm_gui::runCanvasMain(source, canvas, mainClass ? mainClass : "Demo"));
+  int rc = tinyjvm_gui::runCanvasMain(classes, canvas, mainClass ? mainClass : "Launcher");
+  Serial.print("UiDemo: ended with ");
+  Serial.println(rc);
+  tinyjvm_gui::programEnded(rc);
 }
 
 void loop() {

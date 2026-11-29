@@ -28,6 +28,10 @@ class TinyGpuCanvas : public CanvasDevice {
         fonts_{tinyfonts::TinyGPUFont<RGB>(tinyfonts::Lato12), tinyfonts::TinyGPUFont<RGB>(tinyfonts::Lato16),
                tinyfonts::TinyGPUFont<RGB>(tinyfonts::Lato32)} {}
 
+  // A canvas of the size of the board's display.
+  explicit TinyGpuCanvas(tinygpu::LCDBoard& board)
+      : TinyGpuCanvas(board, static_cast<int32_t>(board.width()), static_cast<int32_t>(board.height())) {}
+
   ~TinyGpuCanvas() override {
     delete display_;
     delete surface_;

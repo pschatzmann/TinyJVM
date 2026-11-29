@@ -12,6 +12,8 @@
 class SdlCanvas : public TinyGpuCanvas {
  public:
   SdlCanvas(tinygpu::LCDBoard& board, int32_t w, int32_t h) : TinyGpuCanvas(board, w, h) {}
+  // A canvas of the size of the board's window.
+  explicit SdlCanvas(tinygpu::LCDBoard& board) : TinyGpuCanvas(board) {}
 
  protected:
   void pollEvents() override {
