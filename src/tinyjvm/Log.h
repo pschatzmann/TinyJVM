@@ -31,6 +31,14 @@ inline void stderrSink(Level level, const char* text) {
   fprintf(stderr, "%s\n", text);
 }
 
+#if defined(ARDUINO)
+// The Arduino default for sketches: the message on the Serial port, on its own line.
+inline void serialSink(Level level, const char* text) {
+  (void)level;
+  Serial.println(text);
+}
+#endif
+
 inline SinkFn& sinkSlot() {
   static SinkFn fn =
 #if defined(ARDUINO)

@@ -602,11 +602,16 @@ inline void VM::describeException(char* buf, size_t cap) {
 // ---------------------------------------------------------------------------
 inline bool VM::runStatic(const char* cls, const char* method) {
   if (invokeStatic(cls, method, "()V")) return true;
+  // An uncaught exception is the program's own failure; a failed lookup (no class, no method) has only lastError().
   char text[256];
-  describeException(text, sizeof(text));
+  if (hasException()) {
+    describeException(text, sizeof(text));
+    clearException();
+  } else {
+    snprintf(text, sizeof(text), "%s", lastError() ? lastError() : "cannot run the method");
+  }
   emit(text, strlen(text));
   emit("\n", 1);
-  clearException();
   return false;
 }
 

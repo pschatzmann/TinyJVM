@@ -11,6 +11,7 @@
 #include <string.h>
 #include <vector>
 
+#include "Log.h"
 #include "Types.h"
 
 namespace TinyJVM {
@@ -26,6 +27,10 @@ struct ClassBytes {
 
 /**
  * Where the VM looks for class files. fetch() returns the bytes of a class from its internal name.
+ *
+ * A source that does not have a class returns false and logs that at info level, never as an error: a
+ * miss is normal when several sources are searched (see CombinedClassSource), and whether it is an error is
+ * decided by the caller, which reports it once through VM::lastError().
  */
 class ClassSource {
  public:
@@ -68,6 +73,7 @@ class ArrayClassSource : public ClassSource {
         return true;
       }
     }
+    TJVM_LOG_INFO("array source: class %s not found", name);
     return false;
   }
 
@@ -176,7 +182,9 @@ class FileClassSource : public ClassSource {
     char path[160];
     if (strlen(dir_) + strlen(name) + 8 > sizeof(path)) return false;
     snprintf(path, sizeof(path), "%s%s.class", dir_, name);
-    return load(path, out);
+    if (load(path, out)) return true;
+    TJVM_LOG_INFO("file source %s: class %s not found", dir_, name);
+    return false;
   }
 
   bool fetchResource(const char* resource, ClassBytes& out) override {

@@ -6,6 +6,8 @@
 #include <vector>
 #include <string.h>
 
+// Info messages are compiled in for this file, so the tests can see what the sources log for a miss.
+#define TJVM_LOG_LEVEL 3
 #include "TinyJVM.h"
 
 using namespace TinyJVM;
@@ -601,10 +603,40 @@ static int g_sinkCalls = 0;
 static TinyJVM::logging::Level g_sinkLevel = TinyJVM::logging::kDebug;
 static char g_sinkText[256];
 
+static int g_errorCalls = 0;
+
 static void captureSink(TinyJVM::logging::Level level, const char* text) {
   g_sinkCalls++;
+  if (level == TinyJVM::logging::kError) g_errorCalls++;
   g_sinkLevel = level;
   snprintf(g_sinkText, sizeof(g_sinkText), "%s", text);
+}
+
+// A miss in a component source is logged at info level, once per source; the caller reports the failure
+// once as an error (through lastError), so a combined lookup never logs the same miss as an error.
+static void testSourceMissesAreInfo() {
+  TinyJVM::logging::SinkFn previous = TinyJVM::logging::sink();
+  TinyJVM::logging::setSink(captureSink);
+  ArrayClassSource first;   // holds no class
+  ArrayClassSource second;
+  CombinedClassSource all;
+  all.add(&first);
+  all.add(&second);
+  ClassBytes out;
+  g_sinkCalls = 0;
+  g_errorCalls = 0;
+  CHECK(!all.fetch("missing/Class", out));
+  CHECK(g_sinkCalls == 2);
+  CHECK(g_sinkLevel == TinyJVM::logging::kInfo);
+  CHECK(g_errorCalls == 0);
+
+  VM vm;
+  vm.addClassSource(&all);
+  g_sinkCalls = 0;
+  CHECK(vm.findClass("missing/Class") == nullptr);
+  CHECK(g_errorCalls == 0);  // the VM itself does not log a missing class
+  CHECK(vm.lastError() != nullptr && strstr(vm.lastError(), "missing/Class") != nullptr);
+  TinyJVM::logging::setSink(previous);
 }
 
 // The sink gets the messages up to TJVM_LOG_LEVEL; lastError() names the class and is cleared by the next lookup.
@@ -616,9 +648,10 @@ static void testLogAndErrors() {
   CHECK(g_sinkCalls == 1);
   CHECK(g_sinkLevel == TinyJVM::logging::kError);
   CHECK(strcmp(g_sinkText, "failed 7") == 0);
-  TJVM_LOG_WARNING("not compiled in at level 1");
-  TJVM_LOG_DEBUG("not compiled in at level 1");
-  CHECK(g_sinkCalls == 1);
+  TJVM_LOG_WARNING("warning");  // compiled in at level 3
+  CHECK(g_sinkCalls == 2);
+  TJVM_LOG_DEBUG("debug is not compiled in at level 3");
+  CHECK(g_sinkCalls == 2);
   TinyJVM::logging::setSink(nullptr);
   TJVM_LOG_ERROR("discarded");  // no sink: nothing happens
   TinyJVM::logging::setSink(previous);
@@ -635,6 +668,7 @@ static void testLogAndErrors() {
 }
 
 int main() {
+  testSourceMissesAreInfo();
   testLogAndErrors();
   testInflate();
   testJarLoader();

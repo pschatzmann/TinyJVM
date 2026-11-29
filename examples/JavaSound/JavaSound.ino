@@ -37,6 +37,7 @@ TinyJVM::ArrayClassSource classes(kClassTable, kClassCount);
 
 void setup() {
   Serial.begin(115200);
+  TinyJVM::logging::setSink(TinyJVM::logging::serialSink);
   vm.addClassSource(&classes);
   TinyJVM::setAudioSink(&sink);
   if (vm.runStatic("Tone", "play")) Serial.println("tone done");

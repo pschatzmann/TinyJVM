@@ -6,11 +6,15 @@
 
 TinyJVM::VM vm;
 TinyJVM::ArrayClassSource classes(kClassTable, kClassCount);
+bool ready = false;  // setup() succeeded
 
 void setup() {
   Serial.begin(115200);
+  TinyJVM::logging::setSink(TinyJVM::logging::serialSink);
   vm.addClassSource(&classes);
-  vm.runStatic("Blink", "setup");
+  ready = vm.runStatic("Blink", "setup");  // a failure is printed once, here
 }
 
-void loop() { vm.runStatic("Blink", "loop"); }
+void loop() {
+  if (ready) vm.runStatic("Blink", "loop");
+}

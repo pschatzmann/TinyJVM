@@ -20,6 +20,8 @@ static void printLine(const char* format, ...) {
   Serial.print(line);
 }
 
+bool ready = false;  // setup() succeeded
+
 void setup() {
   Serial.begin(115200);
   delay(1500);
@@ -31,12 +33,13 @@ void setup() {
   printLine("heap backend: %s, limit %u KB\n", TinyJVM::Psram::activeBackendName(),
             (unsigned)(vm.heap().limit() / 1024));
   vm.setCodeInPsram(true);  // the bytecode of the classes goes to PSRAM too (internal RAM without PSRAM)
+  TinyJVM::logging::setSink(TinyJVM::logging::serialSink);
   vm.addClassSource(&classes);
-  vm.runStatic("Alloc", "setup");
+  ready = vm.runStatic("Alloc", "setup");  // a failure is printed once, here
 }
 
 void loop() {
-  vm.runStatic("Alloc", "loop");
+  if (ready) vm.runStatic("Alloc", "loop");
   printLine("heap: %u KB used, %u collections\n", (unsigned)(vm.heap().used() / 1024),
             (unsigned)vm.heap().collections());
   delay(2000);

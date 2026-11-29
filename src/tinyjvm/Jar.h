@@ -388,7 +388,10 @@ class JarClassSource : public ClassSource {
     if (!ok_) return false;
     std::string path = std::string(name) + ".class";
     const ZipArchive::Entry* e = zip_.find(path.c_str());
-    if (!e) return false;
+    if (!e) {
+      TJVM_LOG_INFO("jar source: class %s not found", name);
+      return false;
+    }
     uint8_t* data = nullptr;
     uint32_t len = 0;
     if (!zip_.extract(*e, data, len)) return false;

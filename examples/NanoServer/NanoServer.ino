@@ -15,6 +15,7 @@
 
 TinyJVM::VM vm;
 TinyJVM::ArrayClassSource classes(kClassTable, kClassCount);
+bool ready = false;  // setup() succeeded
 
 void setup() {
 #if defined(ESP32)
@@ -23,11 +24,12 @@ void setup() {
   while (WiFi.status() != WL_CONNECTED) delay(500);
   Serial.println(WiFi.localIP());
 #endif
+  TinyJVM::logging::setSink(TinyJVM::logging::serialSink);
   vm.addClassSource(&classes);
-  vm.runStatic("HelloServer", "setup");
+  ready = vm.runStatic("HelloServer", "setup");  // a failure is printed once, here
 }
 
 void loop() {
-  vm.runStatic("HelloServer", "loop");
+  if (ready) vm.runStatic("HelloServer", "loop");
   vm.pumpThreads();
 }
