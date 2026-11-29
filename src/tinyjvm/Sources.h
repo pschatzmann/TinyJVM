@@ -2,12 +2,14 @@
 //
 //   ArrayClassSource     - classes compiled into the sketch (PROGMEM arrays)
 //   CallbackClassSource  - any user function, e.g. an HTTP download
+//   CombinedClassSource  - several of the above as one, with sourceOf() to find the source of a class
 //   FileClassSource<FS>  - any Arduino filesystem (SD, LittleFS, SPIFFS, ...)
 #pragma once
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
 
 #include "Types.h"
 
@@ -79,6 +81,60 @@ class CallbackClassSource : public ClassSource {
  private:
   FetchFn fn_;
   void* ctx_;
+};
+
+// Several class sources as one. A name is tried in the order the sources were added, and the first one that
+// holds the class gives it. sourceOf() reports which source that is, so a program can tell where a class comes
+// from. The sources are not owned: they must outlive this object.
+class CombinedClassSource : public ClassSource {
+ public:
+  CombinedClassSource() {}
+
+  // Returns false for a null source.
+  bool add(ClassSource* source) {
+    if (source == nullptr) return false;
+    sources_.push_back(source);
+    return true;
+  }
+
+  int size() const { return static_cast<int>(sources_.size()); }
+
+  bool fetch(const char* name, ClassBytes& out) override { return locate(name, &out) >= 0; }
+
+  // The index (in the order of add) of the first source that holds the class, or -1. Fetches the class
+  // to find it, so a source that reads a file reads the whole class.
+  int sourceOf(const char* name) {
+    ClassBytes bytes;
+    int index = locate(name, &bytes);
+    if (index >= 0 && bytes.owned) free(const_cast<uint8_t*>(bytes.data));
+    return index;
+  }
+
+  bool fetchResource(const char* path, ClassBytes& out) override {
+    for (size_t i = 0; i < sources_.size(); i++) {
+      if (sources_[i]->fetchResource(path, out)) return true;
+    }
+    return false;
+  }
+
+ private:
+  // Fills out (when not null) from the first source that has the class; returns its index or -1.
+  int locate(const char* name, ClassBytes* out) {
+    for (size_t i = 0; i < sources_.size(); i++) {
+      ClassBytes bytes;
+      if (sources_[i]->fetch(name, bytes)) {
+        if (out != nullptr) {
+          *out = bytes;
+        } else if (bytes.owned) {
+          free(const_cast<uint8_t*>(bytes.data));
+        }
+        return static_cast<int>(i);
+      }
+    }
+    return -1;
+  }
+
+  std::vector<ClassSource*> sources_;
 };
 
 // Loads "<root><internal name>.class" from a filesystem object FS whose open(path) returns a file with size(),

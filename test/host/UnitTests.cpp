@@ -563,12 +563,47 @@ static void testClassTreeRoot() {
   }
 }
 
+// Several class sources as one: the first source that holds a name gives it, and sourceOf reports which.
+static void testCombinedClassSource() {
+  static const uint8_t bytesA[] = {1, 2, 3};
+  static const uint8_t bytesB[] = {9, 8};
+  static const TinyJVM::ArrayClassSource::Entry entriesA[] = {{"app/A", bytesA, 3}};
+  // app/A is in both sources: the one added first must win.
+  static const TinyJVM::ArrayClassSource::Entry entriesB[] = {{"lib/B", bytesB, 2}, {"app/A", bytesB, 2}};
+  TinyJVM::ArrayClassSource a(entriesA, 1);
+  TinyJVM::ArrayClassSource b(entriesB, 2);
+
+  TinyJVM::CombinedClassSource all;
+  CHECK(all.size() == 0);
+  CHECK(!all.add(nullptr));
+  CHECK(all.add(&a));
+  CHECK(all.add(&b));
+  CHECK(all.size() == 2);
+
+  TinyJVM::ClassBytes out;
+  CHECK(all.fetch("app/A", out) && out.len == 3 && out.data == bytesA);
+  CHECK(all.fetch("lib/B", out) && out.len == 2 && out.data == bytesB);
+  CHECK(!all.fetch("none/C", out));
+  CHECK(all.sourceOf("app/A") == 0);
+  CHECK(all.sourceOf("lib/B") == 1);
+  CHECK(all.sourceOf("none/C") == -1);
+  CHECK(!all.fetchResource("META-INF/x", out));
+
+  // No fixed limit on the number of sources.
+  TinyJVM::CombinedClassSource many;
+  for (int i = 0; i < 20; i++) CHECK(many.add(&a));
+  CHECK(!many.add(nullptr));
+  CHECK(many.size() == 20);
+  CHECK(many.sourceOf("app/A") == 0);
+}
+
 int main() {
   testInflate();
   testJarLoader();
   testZipArchive();
   testMalformedClasses();
   testClassTreeRoot();
+  testCombinedClassSource();
   testRunStatic();
   testMavenClassSource();
   testArena();
