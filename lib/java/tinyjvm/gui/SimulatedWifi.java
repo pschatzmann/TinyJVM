@@ -1,7 +1,8 @@
 package tinyjvm.gui;
 
 // WiFi without hardware, for the desktop and tests: a fixed list of networks. A scan takes a moment, and so
-// does a connection. An open network connects; a secured one connects only with the password "demo".
+// does a connection. The networks are discovered one by one: the first scan finds two, each further scan one
+// more. An open network connects; a secured one connects only with the password "demo".
 public class SimulatedWifi extends WifiControl {
     private static final long SCAN_MILLIS = 1200;
     private static final long CONNECT_MILLIS = 1500;
@@ -17,6 +18,7 @@ public class SimulatedWifi extends WifiControl {
     private boolean scanning;
     private long scanEnds;
     private boolean scanReady;
+    private int scans;
 
     private int state = DISCONNECTED;
     private String ssid = "";
@@ -25,7 +27,7 @@ public class SimulatedWifi extends WifiControl {
     private long connectEnds;
 
     @Override
-    public void startScan() {
+    protected void startScan() {
         if (!scanning) {
             scanning = true;
             scanReady = false;
@@ -34,11 +36,14 @@ public class SimulatedWifi extends WifiControl {
     }
 
     @Override
-    public WifiNetwork[] scanResult() {
+    protected WifiNetwork[] scanResult() {
         advance();
         if (!scanReady) return null;
         scanReady = false;
-        return networks.clone();
+        scans++;
+        WifiNetwork[] found = new WifiNetwork[Math.min(networks.length, scans + 1)];
+        for (int i = 0; i < found.length; i++) found[i] = networks[i];
+        return found;
     }
 
     @Override

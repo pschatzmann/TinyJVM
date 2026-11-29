@@ -133,14 +133,16 @@ inline void bindCanvas(TinyJVM::VM& vm, CanvasDevice& canvas) {
   for (const detail::Binding& b : detail::kCanvasBindings) vm.bindNative(b.cls, b.name, b.desc, b.fn);
 }
 
-// Runs `mainClass.main(String[])` on a VM that draws on `canvas`. Returns the process exit code:
+// Runs `mainClass.main(String[])` on a VM that draws on `canvas`. `bindNatives`, when given, binds more natives on
+// the VM before the program runs (bindWifi of WifiNatives.h, for example). Returns the process exit code:
 // 0 on success, 1 if the program threw an exception.
 inline int runCanvasMain(TinyJVM::ClassSource& classes, CanvasDevice& canvas, const char* mainClass,
-                         size_t heapLimit = 4u << 20) {
+                         void (*bindNatives)(TinyJVM::VM&) = nullptr, size_t heapLimit = 4u << 20) {
   TinyJVM::VM vm;
   vm.setHeapLimit(heapLimit);
   vm.addClassSource(&classes);
   bindCanvas(vm, canvas);
+  if (bindNatives) bindNatives(vm);
   TinyJVM::Slot args[1];
   args[0].ref = nullptr;
   bool ok = vm.invokeStatic(mainClass, "main", "([Ljava/lang/String;)V", args, nullptr);

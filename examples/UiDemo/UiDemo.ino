@@ -9,13 +9,15 @@
 //   java -cp <tools> Tools sketches UiDemo --compile esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,PartitionScheme=huge_app
 // The program that runs is TJVM_MAIN when that environment variable is set (the desktop: Demo, Showcase,
 // ...), else Launcher, the menu of all the demos. The file dialog (FileDemo) shows the microSD card of the board
-// (mounted at /sd) on the device, and the working directory on the desktop.
+// (mounted at /sd) on the device, and the working directory on the desktop. The WiFi demo scans and connects with
+// the board's WiFi (bindWifi); the desktop has no WiFi and simulates it.
 
 #include <TinyJVM.h>
 #include <TinyGPU.h>
 #include <TinyFonts.h>
 #include "tinyjvm/gui/CanvasNatives.h"
 #include "tinyjvm/gui/PlatformCanvas.h"
+#include "tinyjvm/gui/WifiNatives.h"
 #include "tinyjvm/PosixFileSystem.h"
 #include "JavaClasses.h"
 
@@ -38,7 +40,8 @@ void setup() {
   if (!beginStorage()) Serial.println("UiDemo: no microSD card");
   TinyJVM::setFileSystem(&files);
   const char* mainClass = getenv("TJVM_MAIN");
-  int rc = tinyjvm_gui::runCanvasMain(classes, canvas, mainClass ? mainClass : "Launcher");
+  int rc = tinyjvm_gui::runCanvasMain(classes, canvas, mainClass ? mainClass : "Launcher",
+                                         tinyjvm_gui::bindWifi);
   Serial.print("UiDemo: ended with ");
   Serial.println(rc);
   tinyjvm_gui::programEnded(rc);

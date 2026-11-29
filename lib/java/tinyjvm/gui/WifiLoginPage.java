@@ -5,11 +5,13 @@ package tinyjvm.gui;
 // Cancel (leaves the page without connecting). Once the connection works, the page shows "Connected" for a
 // moment and then calls onDone.
 //
-// The page polls the WiFi while it is painted (every 250 ms), so it needs no thread of its own.
+// The page polls the WiFi while it is painted (every 250 ms), so it needs no thread of its own; the networks
+// arrive through the WifiControl.Listener. While the list is open the WiFi scans continuously, so the list grows
+// as networks are discovered; its first row shows the scan and clears the list and scans again when tapped.
 public class WifiLoginPage extends Container {
     private static final long POLL_MILLIS = 250;
     private static final long DONE_MILLIS = 1500;
-    private static final String SCAN_AGAIN = "Scan again";
+    private static final int MAX_LISTED = 6;   // the rows that fit below the scan row on a 320 pixel screen
 
     private final WifiControl wifi;
     private final Runnable onDone;
@@ -20,9 +22,8 @@ public class WifiLoginPage extends Container {
     private final Button cancel;
     private final Menu popup;
 
-    private WifiNetwork[] networks = new WifiNetwork[0];
-    private boolean scanning;
     private boolean popupOpen;
+    private boolean listChanged;
     private int lastState = WifiControl.DISCONNECTED;
     private long lastPoll;
     private long doneAt;
@@ -89,10 +90,24 @@ public class WifiLoginPage extends Container {
         popup = new Menu(12, 20, width - 24);
         popup.setOnScrim(new Runnable() {
             public void run() {
-                popupOpen = false;
+                closeList();
             }
         });
         add(popup);
+
+        wifi.setListener(new WifiControl.Listener() {
+            public void networkFound(WifiNetwork network) {
+                listChanged = true;
+            }
+
+            public void networkChanged(WifiNetwork network) {
+                listChanged = true;
+            }
+
+            public void scanFinished(int count) {
+                listChanged = true;
+            }
+        });
     }
 
     // The page is shown: take the SSID of the connection and scan once if there are no networks yet.
@@ -100,7 +115,7 @@ public class WifiLoginPage extends Container {
         if (ssid.getText().isEmpty()) ssid.setText(wifi.ssid());
         lastState = wifi.state();
         doneAt = 0;
-        if (networks.length == 0) startScan();
+        if (wifi.networks().length == 0) wifi.scan();
         refresh();
     }
 
@@ -108,7 +123,7 @@ public class WifiLoginPage extends Container {
     public void onHide() {
         TextInput.unfocus();
         popup.setVisible(false);
-        popupOpen = false;
+        closeList();
         doneAt = 0;
     }
 
@@ -123,14 +138,12 @@ public class WifiLoginPage extends Container {
         if (now - lastPoll < POLL_MILLIS) return;
         lastPoll = now;
         boolean changed = false;
-        if (scanning) {
-            WifiNetwork[] found = wifi.scanResult();
-            if (found != null) {
-                networks = found;
-                scanning = false;
-                if (popupOpen) fillPopup();
-                changed = true;
-            }
+        boolean wasScanning = wifi.isScanning();
+        wifi.poll();  // delivers the events of a finished scan to the listener above
+        if (listChanged || wasScanning != wifi.isScanning()) {
+            listChanged = false;
+            if (popupOpen) fillPopup();
+            changed = true;
         }
         int state = wifi.state();
         if (state != lastState) {
@@ -146,45 +159,49 @@ public class WifiLoginPage extends Container {
         if (changed) refresh();
     }
 
-    private void startScan() {
-        if (scanning) return;
-        wifi.startScan();
-        scanning = true;
-        refresh();
-    }
-
     private void showNetworks() {
-        if (networks.length == 0 && !scanning) startScan();
         TextInput.unfocus();
+        wifi.setContinuousScan(true);
+        wifi.scan();
         fillPopup();
         popup.show();
         popupOpen = true;
+        refresh();
     }
 
-    // Fills the list with the networks of the last scan, and the item that scans again.
+    // The list is closed: the continuous scan ends.
+    private void closeList() {
+        popupOpen = false;
+        wifi.setContinuousScan(false);
+    }
+
+    // Fills the list: the row of the scan, then the strongest networks found so far.
     private void fillPopup() {
         popup.clear();
+        WifiNetwork[] networks = wifi.networks();
+        String scan = wifi.isScanning() ? "Scanning ... " + networks.length + " found"
+                                        : networks.length == 0 ? "No networks found" : networks.length + " networks";
+        popup.addAction(scan, new RefreshIcon(), new Menu.Item() {
+            public void run() {
+                wifi.clearNetworks();  // start over: the networks that are gone disappear
+                wifi.scan();
+                fillPopup();
+            }
+        });
         final String current = wifi.state() == WifiControl.CONNECTED ? wifi.ssid() : "";
-        for (int i = 0; i < networks.length; i++) {
+        for (int i = 0; i < networks.length && i < MAX_LISTED; i++) {
             final WifiNetwork n = networks[i];
-            String label = (n.ssid.equals(current) ? "* " : "") + n.ssid + (n.secure ? "  secured" : "  open")
-                    + "  " + n.bars() + "/4";
-            popup.addItem(label, new Menu.Item() {
+            String label = (n.ssid.equals(current) ? "* " : "") + n.ssid;
+            popup.addItem(label, new WifiSignalIcon(n), new Menu.Item() {
                 public void run() {
                     select(n);
                 }
             });
         }
-        String again = scanning ? "Scanning ..." : networks.length == 0 ? "No networks - scan again" : SCAN_AGAIN;
-        popup.addItem(again, new Menu.Item() {
-            public void run() {
-                startScan();
-            }
-        });
     }
 
     private void select(WifiNetwork n) {
-        popupOpen = false;
+        closeList();
         ssid.setText(n.ssid);
         password.setText("");
         if (n.secure) {
@@ -223,7 +240,7 @@ public class WifiLoginPage extends Container {
                 status.setText("Could not connect to " + name + ": check the password");
                 break;
             default:
-                status.setText(scanning ? "Not connected - scanning for networks ..."
+                status.setText(wifi.isScanning() ? "Not connected - scanning for networks ..."
                                         : "Not connected: select a network");
                 break;
         }
