@@ -369,7 +369,10 @@ class VM {
   MethodInfo* polymorphicRef(ClassInfo* c, const char* name, const char* desc);
   size_t threadStackSlots_ = TJVM_THREAD_STACK_SLOTS;  // value stack of a new thread (see the constructor)
   std::vector<MethodInfo*> polymorphicRefs_;  // the copies made by polymorphicRef, freed with the VM
-  std::vector<void*> mhTargets_;  // the MethodHandleTarget records (detail/MethodHandles.h), freed with the VM
+  std::vector<void*> mhTargets_;
+  // The java.io files the program has open (FileSystem handles): the ones it does not close are closed with
+  // the VM, because a device can have only a few files open (5 on an ESP32's SD card by default).
+  std::vector<int> openFiles_;  // the MethodHandleTarget records (detail/MethodHandles.h), freed with the VM
   bool invokePolymorphic(MethodInfo* ref, Slot* base);
 
   // Execution (detail/Interpreter.h)
@@ -488,6 +491,9 @@ inline void destroyClass(ClassInfo* c) {
 inline VM::~VM() {
   // The objects first: their finalizers (array swap files) still use the VM's tables.
   heap_.releaseAll();
+  if (FileSystem* f = fileSystem()) {
+    for (int h : openFiles_) f->close(h);
+  }
   for (JavaThread* t : threads_) {
     if (t == main_) continue;  // the main thread runs on the VM's own stack
     if (t->ownStack) free(t->stack);

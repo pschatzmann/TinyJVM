@@ -4139,6 +4139,7 @@ inline bool openOrThrow(VM& vm, const std::string& path, int mode, int32_t& hand
   int h = f->open(path.c_str(), mode);
   if (h < 0) return vm.throwNew("java/io/FileNotFoundException", (path + " (No such file or directory)").c_str());
   handle = h;
+  vm.openFiles_.push_back(h);  // closed with the VM when the program does not close it
   return true;
 }
 }  // namespace fileio
@@ -4346,9 +4347,13 @@ inline bool fsSize(VM& vm, Slot* args, Slot* ret) {
   longToSlots(f->size(args[0].i), ret);
   return true;
 }
-inline bool fsClose(VM&, Slot* args, Slot*) {
+inline bool fsClose(VM& vm, Slot* args, Slot*) {
   FileSystem* f = fileio::fs();
-  if (f && args[0].i >= 0) f->close(args[0].i);
+  if (f && args[0].i >= 0) {
+    f->close(args[0].i);
+    auto it = std::find(vm.openFiles_.begin(), vm.openFiles_.end(), args[0].i);
+    if (it != vm.openFiles_.end()) vm.openFiles_.erase(it);
+  }
   return true;
 }
 
