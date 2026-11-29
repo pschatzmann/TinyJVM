@@ -1,5 +1,12 @@
 # TinyJVM
 
+[![Arduino Library](https://img.shields.io/badge/Arduino-Library-blue.svg)](https://www.arduino.cc/reference/en/libraries/)
+[![CMake](https://img.shields.io/badge/CMake-Supported-blue.svg)](https://github.com/pschatzmann/TinyJVM/blob/main/CMakeLists.txt)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
+[![Javadoc](https://github.com/pschatzmann/TinyJVM/actions/workflows/javadoc.yml/badge.svg)](https://github.com/pschatzmann/TinyJVM/actions/workflows/javadoc.yml)
+[![Java](https://img.shields.io/badge/Java-8%20bytecode-orange.svg)](https://docs.oracle.com/javase/8/docs/technotes/guides/language/index.html)
+[![Wiki](https://img.shields.io/badge/docs-wiki-informational.svg)](https://github.com/pschatzmann/TinyJVM/wiki)
+
 A small, header-only Java bytecode interpreter for microcontrollers.
 
 - Standard `.class` files, Java 8 bytecode (compile with `javac --release 8`)
