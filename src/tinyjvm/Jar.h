@@ -55,6 +55,10 @@ template <typename File>
 class FileZipIo : public ZipIo {
  public:
   explicit FileZipIo(File file) : file_(file) {}
+  // The archive is read until the loader is destroyed; then the file is closed. A file type whose copies
+  // share one handle (a plain FILE*, for example) would otherwise stay open: on the ESP32 only a few files
+  // (5 by default) can be open on the card at a time.
+  ~FileZipIo() override { file_.close(); }
   uint32_t size() override { return static_cast<uint32_t>(file_.size()); }
   bool read(uint32_t offset, uint8_t* buf, uint32_t len) override {
     if (!file_.seek(offset)) return false;
