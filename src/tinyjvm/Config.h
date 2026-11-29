@@ -45,6 +45,14 @@
 #define TJVM_PSRAM_MALLOC_LIMIT 0
 #endif
 
+// Keeps a function out of line: for the cold paths of the interpreter, whose buffers would otherwise be in the
+// frame of execute(), which is on the C stack once per nested call.
+#if defined(__GNUC__)
+#define TJVM_NOINLINE __attribute__((noinline))
+#else
+#define TJVM_NOINLINE
+#endif
+
 // Operand/local stack shared by all frames, in 32-bit slots.
 #ifndef TJVM_STACK_SLOTS
 #define TJVM_STACK_SLOTS 2048

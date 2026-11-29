@@ -237,6 +237,39 @@ inline bool VM::initClass(ClassInfo* c) {
   return true;
 }
 
+// The interpreter runs <clinit> as a frame of its loop (no C++ recursion, see execute()): this finds the next
+// one. The superclasses come first; one without <clinit> is initialized at once.
+inline int VM::nextInitStep(ClassInfo* c, ClassInfo*& target, MethodInfo*& clinit) {
+  if (!linkClass(c)) {
+    throwMissingClass(c->name);
+    return -1;
+  }
+  for (;;) {
+    if (c->state == CS_INITIALIZED || c->state == CS_INITIALIZING) return 0;
+    if (c->state == CS_ERROR) {
+      throwNew("java/lang/NoClassDefFoundError", c->name);
+      return -1;
+    }
+    ClassInfo* t = c;
+    while (t->super && t->super->state != CS_INITIALIZED && t->super->state != CS_INITIALIZING) {
+      t = t->super;
+      if (t->state == CS_ERROR) {
+        c->state = CS_ERROR;
+        throwNew("java/lang/NoClassDefFoundError", c->name);
+        return -1;
+      }
+    }
+    MethodInfo* m = findDeclaredMethod(t, "<clinit>", "()V");
+    if (!m) {
+      t->state = CS_INITIALIZED;
+      continue;
+    }
+    target = t;
+    clinit = m;
+    return 1;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Member lookup
 // ---------------------------------------------------------------------------

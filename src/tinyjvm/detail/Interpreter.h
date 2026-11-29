@@ -189,11 +189,7 @@ inline bool VM::invokeMethod(MethodInfo* m, Slot* base) {
   JavaThread* self = current_;
   if (m->flags & ACC_NATIVE) {
     if (!m->native) m->native = lookupNative(m->owner->name, m->name, m->desc);
-    if (!m->native) {
-      char name[200];
-      snprintf(name, sizeof(name), "%s.%s%s", m->owner->name, m->name, m->desc);
-      return throwNew("java/lang/UnsatisfiedLinkError", name);
-    }
+    if (!m->native) return throwUnsatisfiedLink(m);
     Slot result[2];
     memset(result, 0, sizeof(result));
     currentNative_ = m;
@@ -244,6 +240,7 @@ inline void VM::enterFrame(MethodInfo* m, Slot* base, Object* lock) {
   f.resumePc = 0;
   f.callPc = 0;
   f.monitor = lock;
+  f.initializing = nullptr;
   frames_.push_back(f);
   stackTop_ = base + m->maxLocals + m->maxStack;
 }
@@ -260,6 +257,50 @@ inline void VM::leaveFrame(bool keepResult) {
   memset(f.locals + keep, 0, static_cast<size_t>(top - (f.locals + keep)) * sizeof(Slot));
   stackTop_ = f.savedTop;
   if (f.monitor) monitorExit(f.monitor);
+  if (f.initializing) {
+    // the end of a <clinit> run in the loop: a return completes the initialization, an exception fails it
+    f.initializing->state = keepResult ? CS_INITIALIZED : CS_ERROR;
+    current_->initFrames--;
+  }
+}
+
+// The cold paths of execute() and invokeMethod(), out of line so that their buffers stay off the C stack of
+// the nested calls.
+inline bool VM::throwIndexOutOfBounds(int32_t index, uint32_t length) {
+  char msg[64];
+  snprintf(msg, sizeof(msg), "Index %d out of bounds for length %u", static_cast<int>(index),
+           static_cast<unsigned>(length));
+  return throwNew("java/lang/ArrayIndexOutOfBoundsException", msg);
+}
+
+inline bool VM::throwNegativeArraySize(int32_t size) {
+  char msg[16];
+  snprintf(msg, sizeof(msg), "%d", static_cast<int>(size));
+  return throwNew("java/lang/NegativeArraySizeException", msg);
+}
+
+inline bool VM::throwUnsatisfiedLink(const MethodInfo* m) {
+  char name[200];
+  snprintf(name, sizeof(name), "%s.%s%s", m->owner->name, m->name, m->desc);
+  return throwNew("java/lang/UnsatisfiedLinkError", name);
+}
+
+// A <clinit> that is not bytecode (a native of the runtime): run through invokeMethod, which calls the native
+// without nesting the interpreter.
+inline bool VM::runNativeClinit(ClassInfo* c, MethodInfo* clinit, Slot* base) {
+  c->state = CS_INITIALIZING;
+  if (!invokeMethod(clinit, base)) {
+    c->state = CS_ERROR;
+    return false;
+  }
+  c->state = CS_INITIALIZED;
+  return true;
+}
+
+inline ClassInfo* VM::arrayClassOfElement(const ClassInfo* element) {
+  std::string desc = element->name[0] == '[' ? std::string("[") + element->name
+                                             : std::string("[L") + element->name + ";";
+  return arrayClassFor(desc.c_str());
 }
 
 // ---------------------------------------------------------------------------
@@ -364,6 +405,39 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
     if (suspendAt((resumeAt), opPc, sp, canYield)) return ExecResult::Yield;    \
     if (blocked_ && !waitNested(self)) goto unwind;                             \
   }
+// Class initialization in the loop: when `cls` is not initialized, the next <clinit> (see nextInitStep) is
+// entered as a frame, and the current instruction runs again when it returns. Used before the instruction
+// changes the operand stack, so running it again is safe. No C++ recursion, unlike initClass().
+#define INIT_IN_LOOP(cls)                                                                  \
+  if ((cls)->state != CS_INITIALIZED) {                                                    \
+    ClassInfo* ic_ = nullptr;                                                              \
+    MethodInfo* ci_ = nullptr;                                                             \
+    int r_ = nextInitStep((cls), ic_, ci_);                                                \
+    if (r_ < 0) goto unwind;                                                               \
+    if (r_ > 0 && ((ci_->flags & ACC_NATIVE) || !ci_->hasCode)) {                          \
+      /* a <clinit> implemented in C++: called directly (it does not nest execute()) */    \
+      if (!runNativeClinit(ic_, ci_, sp)) goto unwind;                                     \
+      next = opPc;                                                                         \
+      break;                                                                               \
+    }                                                                                      \
+    if (r_ > 0) {                                                                          \
+      if (frames_.size() >= maxDepth_ || sp + ci_->maxLocals + ci_->maxStack > stackEnd_) { \
+        THROWM("java/lang/StackOverflowError", nullptr);                                   \
+      }                                                                                    \
+      if (!ensureCode(ci_)) goto unwind;                                                   \
+      ic_->state = CS_INITIALIZING;                                                        \
+      Frame& caller_ = frames_.back();                                                     \
+      caller_.resumePc = opPc;                                                             \
+      caller_.callPc = opPc;                                                               \
+      enterFrame(ci_, sp, nullptr);                                                        \
+      frames_.back().initializing = ic_;                                                   \
+      self->initFrames++;                                                                  \
+      load();                                                                              \
+      sp = lv + m->maxLocals;                                                              \
+      next = 0;                                                                            \
+      break;                                                                               \
+    }                                                                                      \
+  }
 #define BRANCH1(cond)                                                     \
   {                                                                       \
     int32_t v_ = (--sp)->i;                                               \
@@ -462,9 +536,8 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
           THROWM("java/lang/ArrayStoreException", "array element type does not match the instruction");
         }
         if (static_cast<uint32_t>(idx) >= arr->length) {
-          char msg[64];
-          snprintf(msg, sizeof(msg), "Index %d out of bounds for length %u", static_cast<int>(idx), static_cast<unsigned>(arr->length));
-          THROWM("java/lang/ArrayIndexOutOfBoundsException", msg);
+          throwIndexOutOfBounds(idx, arr->length);
+          goto unwind;
         }
         uint32_t i = static_cast<uint32_t>(idx);
         switch (op) {
@@ -494,9 +567,8 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
           THROWM("java/lang/ArrayStoreException", "array element type does not match the instruction");
         }
         if (static_cast<uint32_t>(idx) >= arr->length) {
-          char msg[64];
-          snprintf(msg, sizeof(msg), "Index %d out of bounds for length %u", static_cast<int>(idx), static_cast<unsigned>(arr->length));
-          THROWM("java/lang/ArrayIndexOutOfBoundsException", msg);
+          throwIndexOutOfBounds(idx, arr->length);
+          goto unwind;
         }
         uint32_t i = static_cast<uint32_t>(idx);
         switch (op) {
@@ -818,7 +890,7 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
         FieldInfo* f = resolveFieldRef(owner, readU16(code + opPc + 1));
         if (!f) goto unwind;
         ClassInfo* oc = f->owner;
-        if (oc->state != CS_INITIALIZED && !initClass(oc)) goto unwind;
+        INIT_IN_LOOP(oc);
         for (uint8_t w = 0; w < f->width; w++) sp[w] = oc->statics[f->slot + w];
         sp += f->width;
         next = opPc + 3;
@@ -828,7 +900,7 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
         FieldInfo* f = resolveFieldRef(owner, readU16(code + opPc + 1));
         if (!f) goto unwind;
         ClassInfo* oc = f->owner;
-        if (oc->state != CS_INITIALIZED && !initClass(oc)) goto unwind;
+        INIT_IN_LOOP(oc);
         sp -= f->width;
         for (uint8_t w = 0; w < f->width; w++) oc->statics[f->slot + w] = sp[w];
         next = opPc + 3;
@@ -878,7 +950,7 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
         }
         if (op == 184) {
           ClassInfo* oc = ref->owner;
-          if (oc->state != CS_INITIALIZED && !initClass(oc)) goto unwind;
+          INIT_IN_LOOP(oc);
           Slot* base = sp - ref->argSlots;
           if (ref->flags & ACC_NATIVE || !ref->hasCode) {
             frames_.back().callPc = opPc;  // the line of a stack trace taken by the native
@@ -990,7 +1062,7 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
       case 187: {  // new
         ClassInfo* c = resolveClassRef(owner, readU16(code + opPc + 1));
         if (!c) goto unwind;
-        if (c->state != CS_INITIALIZED && !initClass(c)) goto unwind;
+        INIT_IN_LOOP(c);
         Object* o = newInstance(c);
         if (!o) goto unwind;
         (sp++)->ref = o;
@@ -1000,9 +1072,8 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
       case 188: {  // newarray
         int32_t n = (--sp)->i;
         if (n < 0) {
-          char msg[32];
-          snprintf(msg, sizeof(msg), "%d", static_cast<int>(n));
-          THROWM("java/lang/NegativeArraySizeException", msg);
+          throwNegativeArraySize(n);
+          goto unwind;
         }
         Object* a = newArray(code[opPc + 1], static_cast<uint32_t>(n));
         if (!a) goto unwind;
@@ -1013,15 +1084,14 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
       case 189: {  // anewarray
         int32_t n = (--sp)->i;
         if (n < 0) {
-          char msg[32];
-          snprintf(msg, sizeof(msg), "%d", static_cast<int>(n));
-          THROWM("java/lang/NegativeArraySizeException", msg);
+          throwNegativeArraySize(n);
+          goto unwind;
         }
         ClassInfo* ec = resolveClassRef(owner, readU16(code + opPc + 1));
         if (!ec) goto unwind;
-        std::string desc = ec->name[0] == '[' ? std::string("[") + ec->name
-                                              : std::string("[L") + ec->name + ";";
-        Object* a = allocArray(arrayClassFor(desc.c_str()), static_cast<uint32_t>(n));
+        ClassInfo* ac = arrayClassOfElement(ec);
+        if (!ac) goto unwind;
+        Object* a = allocArray(ac, static_cast<uint32_t>(n));
         if (!a) goto unwind;
         (sp++)->ref = a;
         next = opPc + 3;
@@ -1101,9 +1171,8 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
         Slot* counts = sp - dims;
         for (int d = 0; d < dims; d++) {
           if (counts[d].i < 0) {
-            char msg[32];
-            snprintf(msg, sizeof(msg), "%d", static_cast<int>(counts[d].i));
-            THROWM("java/lang/NegativeArraySizeException", msg);
+            throwNegativeArraySize(counts[d].i);
+            goto unwind;
           }
         }
         // Count slots are read as int32 by makeMultiArray; copy them out first.
@@ -1123,7 +1192,8 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
     }
     // Time slices: a thread that loops or calls may be switched out (only at the top
     // level of the thread, where it can be suspended).
-    if ((next <= opPc || (op >= 182 && op <= 185)) && canYield && threads_.size() > 1 &&
+    // A thread is not switched out while it initializes a class (as when <clinit> ran nested).
+    if ((next <= opPc || (op >= 182 && op <= 185)) && canYield && self->initFrames == 0 && threads_.size() > 1 &&
         --sliceBudget_ == 0) {
       sliceBudget_ = TJVM_TIME_SLICE;
       if (suspendAt(next, opPc, sp, canYield)) return ExecResult::Yield;
@@ -1170,6 +1240,7 @@ inline ExecResult VM::execute(size_t stop, Slot* resumeSp) {
 #undef THROWM
 #undef NPE_CHECK
 #undef NATIVE_SUSPEND_CHECK
+#undef INIT_IN_LOOP
 #undef IBIN
 #undef LBIN
 #undef FBIN

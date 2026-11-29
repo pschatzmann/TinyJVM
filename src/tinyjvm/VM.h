@@ -39,6 +39,7 @@ struct Frame {
   uint32_t resumePc;   // where the frame continues (the next instruction)
   uint32_t callPc;     // the invoke instruction in this frame (for exception handlers)
   Object* monitor;     // the lock held by a synchronized method (released on exit)
+  ClassInfo* initializing;  // the class whose <clinit> this frame runs in the interpreter loop, or null
 };
 
 // The result of running bytecode: finished, failed with an exception pending, or
@@ -62,6 +63,7 @@ struct JavaThread {
   bool throwOnResume = false;     // resumed to raise InterruptedException
   bool interrupted = false;
   uint32_t execDepth = 0;         // execute() calls on this thread's C stack
+  uint32_t initFrames = 0;        // <clinit> frames of this thread in the interpreter loop (no time slicing)
   uint32_t reacquire = 0;         // lock count to restore after wait()
   uint64_t wakeAt = 0;            // ms, for timed sleep/wait/join
   bool timed = false;
@@ -324,7 +326,19 @@ class VM {
   Object* makeString(Object* charArray);
   bool linkClass(ClassInfo* c);
   bool initClass(ClassInfo* c);
+  // The next step of the initialization of `c` in the interpreter loop: 0 when there is nothing to run (c is
+  // initialized, or being initialized), 1 with the <clinit> to run next in `clinit` (of `target`: the topmost
+  // superclass that is not initialized yet), -1 with an exception pending.
+  int nextInitStep(ClassInfo* c, ClassInfo*& target, MethodInfo*& clinit);
   ClassInfo* arrayClassFor(const char* descriptor);
+  // Cold paths of the interpreter, out of line (see TJVM_NOINLINE): they format a message and throw.
+  TJVM_NOINLINE bool throwIndexOutOfBounds(int32_t index, uint32_t length);
+  TJVM_NOINLINE bool throwNegativeArraySize(int32_t size);
+  TJVM_NOINLINE bool throwUnsatisfiedLink(const MethodInfo* m);
+  // The class of arrays of `element` (anewarray), or null with an exception pending.
+  TJVM_NOINLINE ClassInfo* arrayClassOfElement(const ClassInfo* element);
+  // Runs a <clinit> that is not bytecode (see the interpreter's class initialization).
+  TJVM_NOINLINE bool runNativeClinit(ClassInfo* c, MethodInfo* clinit, Slot* base);
   MethodInfo* findDeclaredMethod(ClassInfo* c, const char* name, const char* desc);
   MethodInfo* findMethod(ClassInfo* c, const char* name, const char* desc);
   MethodInfo* findVirtual(ClassInfo* c, const char* name, const char* desc);
