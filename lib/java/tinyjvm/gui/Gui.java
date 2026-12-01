@@ -69,7 +69,41 @@ public final class Gui {
         Canvas.pump();
         Canvas.clear(0xFEF7FF);
         root.paint(0, 0);
+        if (overlay != null && overlay.isVisible()) overlay.paint(0, 0);
         Canvas.present();
+    }
+
+    // ---- for tests: touches routed as in the frame loop (the overlay first, then the screen; a touch outside the
+    // text inputs and the keyboard takes their focus). Paint the screen first (render()), so that the widgets know
+    // where they are.
+
+    // A tap at (x, y).
+    public static void tap(Container root, int x, int y) {
+        drag(root, x, y, x, y, 1);
+    }
+
+    // A touch from (x0, y0) to (x1, y1) in `steps` moves.
+    public static void drag(Container root, int x0, int y0, int x1, int y1, int steps) {
+        Widget w = press(root, x0, y0);
+        if (w == null) return;
+        for (int i = 1; i <= steps; i++) w.drag(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps);
+        w.release(x1, y1);
+    }
+
+    // A touch at (x, y) held for `millis`.
+    public static void hold(Container root, int x, int y, long millis) throws InterruptedException {
+        Widget w = press(root, x, y);
+        if (w == null) return;
+        Thread.sleep(millis);
+        w.release(x, y);
+    }
+
+    private static Widget press(Container root, int x, int y) {
+        Widget w = overlay != null ? overlay.hit(0, 0, x, y) : null;
+        if (w == null) w = root.hit(0, 0, x, y);
+        if (!(w instanceof TextInput) && !(w instanceof Keyboard)) TextInput.unfocus();
+        if (w != null) w.press(x, y);
+        return w;
     }
 
     private static void open() {

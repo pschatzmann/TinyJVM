@@ -219,9 +219,15 @@ public class Elements {
             a -> a.add(new SliderRow(8, 6, 224, "Volume", 0, 100, 60))));
         p.add(new Page("SwitchRow", "Rows", "A caption with a switch at the right; a tap on the row toggles it.", 44,
             a -> a.add(new SwitchRow(8, 6, 224, "Wi-Fi", true))));
-        p.add(new Page("RadioRow", "Rows", "A radio button with a caption; a tap on the row selects it.", 64, a -> {
-            a.add(new RadioRow(8, 4, 224, "Celsius", true));
-            a.add(new RadioRow(8, 32, 224, "Fahrenheit", false));
+        p.add(new Page("RadioRow", "Rows", "A radio button with a caption; a tap on the row selects it (the rows of a "
+                + "RadioGroup select one at a time).", 64, a -> {
+            RadioRow c = new RadioRow(8, 4, 224, "Celsius", true);
+            RadioRow f = new RadioRow(8, 32, 224, "Fahrenheit", false);
+            RadioGroup g = new RadioGroup();
+            g.add(c);
+            g.add(f);
+            a.add(c);
+            a.add(f);
         }));
         p.add(new Page("KeyValueRow", "Rows", "A key at the left, its value at the right: a line of a details page.", 64, a -> {
             a.add(new KeyValueRow(8, 6, 224, "IP address", "192.168.1.37"));

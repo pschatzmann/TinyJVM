@@ -2,7 +2,7 @@ package tinyjvm.gui;
 
 import java.util.ArrayList;
 
-// Selecting one radio button deselects the others. The listener gets the index of the new selection.
+// Selecting one radio button (or RadioRow) deselects the others. The listener gets the index of the new selection.
 public class RadioGroup {
     public interface Listener {
         void changed(int index);
@@ -19,6 +19,11 @@ public class RadioGroup {
                 select(index);
             }
         });
+    }
+
+    // A row of a settings page, as one of the choices.
+    public void add(RadioRow row) {
+        add(row.button());
     }
 
     public void setListener(Listener listener) {

@@ -51,9 +51,12 @@ public class Switch extends Widget {
     protected void release(int px, int py) {
         boolean tapped = down && containsLastPaint(px, py);
         down = false;
-        if (tapped) {
-            on = !on;
-            if (listener != null) listener.changed(on);
-        }
+        if (tapped) toggle();
+    }
+
+    // What a tap does: switches and tells the listener.
+    void toggle() {
+        on = !on;
+        if (listener != null) listener.changed(on);
     }
 }

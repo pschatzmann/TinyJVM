@@ -63,6 +63,7 @@ public abstract class TextInput extends Widget {
 
     // Gives this input the focus and shows the keyboard (as a tap does).
     public void focus() {
+        if (focused != this && keyboard != null) keyboard.reset();  // a new input starts with the letters
         focused = this;
         if (keyboard != null) keyboard.setVisible(true);
     }

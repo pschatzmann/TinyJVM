@@ -48,11 +48,14 @@ public class Keyboard extends Widget {
 
     @Override
     public void setVisible(boolean visible) {
-        if (visible && !this.visible) {
-            layout = LETTERS;  // each time it opens, the keyboard starts with the letters
-            shift = false;
-        }
+        if (visible && !this.visible) reset();  // each time it opens, the keyboard starts with the letters
         super.setVisible(visible);
+    }
+
+    // Back to the letters, without shift (also when the focus moves to another input).
+    void reset() {
+        layout = LETTERS;
+        shift = false;
     }
 
     // Places the keys of the current layout (absolute coordinates).

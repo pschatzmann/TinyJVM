@@ -1,8 +1,9 @@
 package tinyjvm.gui;
 
-// A setting row: a caption on the left and a switch on the right.
+// A setting row: a caption on the left and a switch on the right. A tap anywhere on the row toggles it.
 public class SwitchRow extends Container {
     private final Switch sw;
+    private boolean down;
 
     public SwitchRow(int x, int y, int width, String caption, boolean on) {
         super(x, y, width, 40);
@@ -15,7 +16,27 @@ public class SwitchRow extends Container {
         return sw.isOn();
     }
 
+    public void setOn(boolean on) {
+        sw.setOn(on);
+    }
+
     public void setListener(Switch.Listener listener) {
         sw.setListener(listener);
+    }
+
+    @Override
+    Widget hit(int ox, int oy, int px, int py) {
+        return super.hit(ox, oy, px, py) != null ? this : null;  // the whole row is the target of a tap
+    }
+
+    @Override
+    protected void press(int px, int py) {
+        down = true;
+    }
+
+    @Override
+    protected void release(int px, int py) {
+        if (down && containsLastPaint(px, py)) sw.toggle();
+        down = false;
     }
 }

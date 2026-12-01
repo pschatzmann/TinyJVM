@@ -47,9 +47,13 @@ public class RadioButton extends Widget {
     protected void release(int px, int py) {
         boolean tapped = down && containsLastPaint(px, py);
         down = false;
-        if (tapped && !selected) {
-            selected = true;
-            if (onSelected != null) onSelected.run();
-        }
+        if (tapped) select();
+    }
+
+    // What a tap does: selects the button and calls the handler, unless it is selected already.
+    void select() {
+        if (selected) return;
+        selected = true;
+        if (onSelected != null) onSelected.run();
     }
 }
