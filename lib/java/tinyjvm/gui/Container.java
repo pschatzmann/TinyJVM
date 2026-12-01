@@ -5,7 +5,7 @@ import java.util.ArrayList;
 // A widget that holds other widgets. Children are positioned relative to the container, and drawn
 // in the order they were added (the last one on top).
 public class Container extends Widget {
-    private final ArrayList<Widget> children = new ArrayList<Widget>();
+    protected final ArrayList<Widget> children = new ArrayList<Widget>();
     protected int background = 0xFEF7FF;
 
     public Container(int x, int y, int width, int height) {

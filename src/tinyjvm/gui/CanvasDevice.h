@@ -30,6 +30,26 @@ class CanvasDevice {
   virtual void clip(int32_t x, int32_t y, int32_t w, int32_t h) = 0;
   virtual void unclip() = 0;
 
+  // Lines, circles and arcs (the icons and the indicators). Arc angles are in degrees, clockwise from 3 o'clock;
+  // the stroke is `thickness` pixels wide, inside the radius. A device without them draws nothing.
+  virtual void line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t rgb) {
+    (void)x0; (void)y0; (void)x1; (void)y1; (void)rgb;
+  }
+  virtual void circle(int32_t cx, int32_t cy, int32_t r, uint32_t rgb) { (void)cx; (void)cy; (void)r; (void)rgb; }
+  virtual void fillCircle(int32_t cx, int32_t cy, int32_t r, uint32_t rgb) {
+    (void)cx; (void)cy; (void)r; (void)rgb;
+  }
+  virtual void arc(int32_t cx, int32_t cy, int32_t r, int32_t startDeg, int32_t endDeg, int32_t thickness,
+                   uint32_t rgb) {
+    (void)cx; (void)cy; (void)r; (void)startDeg; (void)endDeg; (void)thickness; (void)rgb;
+  }
+  // Writes the rectangle of the current frame as a 24-bit BMP file to `path`, through the installed
+  // TinyJVM::FileSystem. False if there is no frame or no file system, or the file cannot be written.
+  virtual bool screenshot(const char* path, int32_t x, int32_t y, int32_t w, int32_t h) {
+    (void)path; (void)x; (void)y; (void)w; (void)h;
+    return false;
+  }
+
   // Sends the frame to the display.
   virtual void present() = 0;
 

@@ -28,8 +28,31 @@ public abstract class Widget {
         this.height = height;
     }
 
+    // The bounds a layout computed (see LinearLayout and the others).
+    public void setBounds(Bounds b) {
+        setBounds(b.x, b.y, b.width, b.height);
+    }
+
+    public Bounds getBounds() {
+        return new Bounds(x, y, width, height);
+    }
+
     public int getX() {
         return x;
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
+
+    // Whether the widget follows a drag that starts on it (a slider). In a ScrollContainer, a drag on a widget
+    // that does not scrolls the container instead.
+    protected boolean wantsDrag() {
+        return false;
     }
 
     public int getY() {

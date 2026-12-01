@@ -37,9 +37,7 @@ public class Checkbox extends Widget {
         absY = oy + y;
         if (checked) {
             Canvas.fillRoundRect(absX, absY, width, height, 3, FILLED);
-            // A tick: two short bars.
-            Canvas.fillRect(absX + width / 5, absY + height / 2, width / 3, 2, ON_PRIMARY);
-            Canvas.fillRect(absX + width / 2, absY + height / 3, width / 3, 2, ON_PRIMARY);
+            Icons.draw(Icons.CHECK, absX, absY, width, height, ON_PRIMARY, 2);
         } else {
             Canvas.fillRoundRect(absX, absY, width, height, 3, BORDER);
             Canvas.fillRoundRect(absX + 2, absY + 2, width - 4, height - 4, 2, 0xFEF7FF);

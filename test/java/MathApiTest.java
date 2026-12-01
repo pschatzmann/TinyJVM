@@ -33,5 +33,8 @@ public class MathApiTest {
         System.out.println(new BigDecimal("2.5").setScale(0, RoundingMode.HALF_EVEN) + " "
                 + new BigDecimal("-2.5").setScale(0, RoundingMode.HALF_UP));
         System.out.println(BigDecimal.valueOf(42L, 3));
+        // exact comparisons, and rounded values (Double.toString prints fewer digits than the JDK)
+        System.out.println((Math.toRadians(180) == Math.PI) + " " + (Math.toDegrees(Math.PI) == 180.0) + " "
+                + Math.round(Math.toRadians(45.5) * 1e9) + " " + Math.round(Math.toDegrees(1) * 1e9));
     }
 }

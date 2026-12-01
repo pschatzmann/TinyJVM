@@ -4,7 +4,6 @@ package tinyjvm.gui;
 public class CircularProgressIndicator extends Widget {
     private static final int ACTIVE = 0x6750A4;
     private static final int TRACK = 0xE7E0EC;
-    private static final int STEPS = 48;
 
     private float value;
 
@@ -22,15 +21,12 @@ public class CircularProgressIndicator extends Widget {
         absX = ox + x;
         absY = oy + y;
         int r = width / 2 - 2;
-        int dot = Math.max(3, width / 10);
+        int thickness = Math.max(3, width / 12);
         int cx = absX + width / 2;
         int cy = absY + height / 2;
-        int lit = (int) (STEPS * value);
-        for (int i = 0; i < STEPS; i++) {
-            double a = 2 * Math.PI * i / STEPS - Math.PI / 2;
-            int px = cx + (int) (r * Math.cos(a)) - dot / 2;
-            int py = cy + (int) (r * Math.sin(a)) - dot / 2;
-            Canvas.fillRoundRect(px, py, dot, dot, dot / 2, i < lit ? ACTIVE : TRACK);
-        }
+        // the track, then the progress clockwise from 12 o'clock (270 degrees)
+        Canvas.arc(cx, cy, r, 0, 360, thickness, TRACK);
+        int sweep = (int) (360 * Math.max(0f, Math.min(1f, value)));
+        if (sweep > 0) Canvas.arc(cx, cy, r, 270, 270 + sweep, thickness, ACTIVE);
     }
 }

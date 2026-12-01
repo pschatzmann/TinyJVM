@@ -16,6 +16,11 @@ import tinyjvm.gui.WifiLoginPage;
 // none and uses SimulatedWifi, where the password of a secured network is "demo".
 public class WifiDemo {
     private static final WifiControl wifi = DeviceWifi.create();
+
+    // The WiFi of the demos (the board's, or the simulation): the launcher's status bar shows its state.
+    static WifiControl wifi() {
+        return wifi;
+    }
     private static Container home;
     private static WifiLoginPage login;
     private static Label state;

@@ -56,6 +56,11 @@ public class Slider extends Widget {
     }
 
     @Override
+    protected boolean wantsDrag() {
+        return true;
+    }
+
+    @Override
     protected void drag(int px, int py) {
         setFromX(px);
     }

@@ -11,6 +11,7 @@
 
 #include <cstring>
 #include <deque>
+#include <vector>
 
 #include "CanvasDevice.h"
 
@@ -80,6 +81,63 @@ class TinyGpuCanvas : public CanvasDevice {
   void clip(int32_t x, int32_t y, int32_t w, int32_t h) override { surface_->pushClipRect(x, y, w, h); }
   void unclip() override { surface_->popClipRect(); }
 
+  void line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t rgb) override {
+    if (inside(x0, y0) && inside(x1, y1)) surface_->drawLine(x0, y0, x1, y1, color(rgb));
+  }
+  void circle(int32_t cx, int32_t cy, int32_t r, uint32_t rgb) override {
+    if (r > 0 && cx - r >= 0 && cy - r >= 0) surface_->drawCircle(cx, cy, r, color(rgb));
+  }
+  void fillCircle(int32_t cx, int32_t cy, int32_t r, uint32_t rgb) override {
+    if (r > 0 && cx - r >= 0 && cy - r >= 0) surface_->fillCircle(cx, cy, r, color(rgb));
+  }
+  void arc(int32_t cx, int32_t cy, int32_t r, int32_t startDeg, int32_t endDeg, int32_t thickness,
+           uint32_t rgb) override {
+    if (r > 0 && cx >= 0 && cy >= 0) {
+      surface_->drawArc(cx, cy, r, static_cast<float>(startDeg), static_cast<float>(endDeg), color(rgb),
+                        static_cast<uint8_t>(thickness > 0 ? thickness : 1));
+    }
+  }
+
+  bool screenshot(const char* path, int32_t x, int32_t y, int32_t w, int32_t h) override {
+    TinyJVM::FileSystem* fs = TinyJVM::fileSystem();
+    if (!fs || !surface_) return false;
+    // the part of the rectangle that is on the screen
+    if (x < 0) { w += x; x = 0; }
+    if (y < 0) { h += y; y = 0; }
+    if (x + w > width_) w = width_ - x;
+    if (y + h > height_) h = height_ - y;
+    if (w <= 0 || h <= 0) return false;
+    int file = fs->open(path, TinyJVM::FileSystem::ModeWrite);
+    if (file < 0) return false;
+    const uint32_t rowBytes = (static_cast<uint32_t>(w) * 3 + 3) & ~3u;
+    const uint32_t imageBytes = rowBytes * static_cast<uint32_t>(h);
+    uint8_t header[54] = {'B', 'M'};
+    auto put32 = [&header](int at, uint32_t v) {
+      for (int i = 0; i < 4; i++) header[at + i] = static_cast<uint8_t>(v >> (8 * i));
+    };
+    put32(2, 54 + imageBytes);  // file size
+    put32(10, 54);              // offset of the pixels
+    put32(14, 40);              // BITMAPINFOHEADER
+    put32(18, static_cast<uint32_t>(w));
+    put32(22, static_cast<uint32_t>(h));
+    header[26] = 1;   // planes
+    header[28] = 24;  // bits per pixel
+    put32(34, imageBytes);
+    bool ok = fs->write(file, header, sizeof(header));
+    std::vector<uint8_t> row(rowBytes, 0);
+    for (int32_t r = h - 1; ok && r >= 0; r--) {  // bottom-up rows, BGR
+      for (int32_t c = 0; c < w; c++) {
+        RGB p = surface_->getPixel(x + c, y + r);
+        row[c * 3] = p.getBlue();
+        row[c * 3 + 1] = p.getGreen();
+        row[c * 3 + 2] = p.getRed();
+      }
+      ok = fs->write(file, row.data(), rowBytes);
+    }
+    fs->close(file);
+    return ok;
+  }
+
   void present() override { display_->writeData(*surface_); }
 
   bool touched() override {
@@ -100,6 +158,8 @@ class TinyGpuCanvas : public CanvasDevice {
   void close() { closed_ = true; }
 
  private:
+  bool inside(int32_t px, int32_t py) const { return px >= 0 && py >= 0 && px < width_ && py < height_; }
+
   RGB color(uint32_t rgb) const {
     return RGB::fromRGB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
   }

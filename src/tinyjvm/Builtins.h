@@ -2576,6 +2576,15 @@ inline bool mathMaxLong(VM&, Slot* args, Slot* ret) {
   longToSlots(a > b ? a : b, ret);
   return true;
 }
+// Math.toRadians and toDegrees, as the JDK computes them (the factor first, so the results match).
+inline bool mathToRadians(VM&, Slot* args, Slot* ret) {
+  doubleToSlots(slotsToDouble(args) * (3.141592653589793 / 180.0), ret);
+  return true;
+}
+inline bool mathToDegrees(VM&, Slot* args, Slot* ret) {
+  doubleToSlots(slotsToDouble(args) * (180.0 / 3.141592653589793), ret);
+  return true;
+}
 inline bool mathSin(VM&, Slot* args, Slot* ret) {
   doubleToSlots(std::sin(slotsToDouble(args)), ret);
   return true;
@@ -4697,6 +4706,8 @@ inline void VM::installBuiltins() {
       .method("nextAfter", "(FD)F", mathNextAfterFloat, true)
       .method("max", "(JJ)J", mathMaxLong, true)
       .method("min", "(JJ)J", mathMinLong, true)
+      .method("toRadians", "(D)D", mathToRadians, true)
+      .method("toDegrees", "(D)D", mathToDegrees, true)
       .method("sin", "(D)D", mathSin, true)
       .method("cos", "(D)D", mathCos, true)
       .method("max", "(FF)F", mathMaxFloat, true)

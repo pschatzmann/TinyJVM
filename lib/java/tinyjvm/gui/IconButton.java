@@ -1,7 +1,7 @@
 package tinyjvm.gui;
 
-// A round button with only an icon. The icons are drawn with the primitives: "plus", "minus",
-// "menu", "check", "close" and "search". The variant is STANDARD, FILLED or TONAL.
+// A round button with only an icon: one of the names of Icons ("plus", "minus", "menu", "check", "close",
+// "search", "bell", "lock", "chevron-right", ...). The variant is STANDARD, FILLED or TONAL.
 public class IconButton extends Widget {
     public static final int STANDARD = 0;
     public static final int FILLED = 1;
@@ -72,6 +72,9 @@ public class IconButton extends Widget {
             Canvas.fillRoundRect(cx - r, cy - r, 2 * r, 2 * r, r, color);
             Canvas.fillRoundRect(cx - r + t, cy - r + t, 2 * r - 2 * t, 2 * r - 2 * t, r - t, variant == FILLED ? FILLED_BACKGROUND : 0xFEF7FF);
             Canvas.fillRect(cx + r - 1, cy + r - 1, t + 2, t + 2, color);
+        } else {
+            // the other icons of Icons (bell, lock, chevrons, wifi, ...)
+            Icons.draw(icon, absX + width / 4, absY + height / 4, width / 2, height / 2, color, 2);
         }
     }
 

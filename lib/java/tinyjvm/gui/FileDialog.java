@@ -237,6 +237,11 @@ public class FileDialog extends Container {
         }
 
         @Override
+        protected boolean wantsDrag() {
+            return true;
+        }
+
+        @Override
         protected void drag(int px, int py) {
             int dy = py - startY;
             if (Math.abs(dy) > 6) moved = true;

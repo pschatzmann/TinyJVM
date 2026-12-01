@@ -41,6 +41,16 @@ public final class Canvas {
 
     static native int touchY0();
 
+    static native void line0(int x0, int y0, int x1, int y1, int rgb);
+
+    static native void circle0(int cx, int cy, int r, int rgb);
+
+    static native void fillCircle0(int cx, int cy, int r, int rgb);
+
+    static native void arc0(int cx, int cy, int r, int startDegrees, int endDegrees, int thickness, int rgb);
+
+    static native boolean screenshot0(String path, int x, int y, int width, int height);
+
     // Opens the display. Returns false if it cannot be opened.
     public static boolean open() {
         return open0();
@@ -98,6 +108,32 @@ public final class Canvas {
 
     public static void present() {
         present0();
+    }
+
+    // A one-pixel line.
+    public static void line(int x0, int y0, int x1, int y1, int rgb) {
+        line0(x0, y0, x1, y1, rgb);
+    }
+
+    // The outline and the filled disc of a circle.
+    public static void circle(int cx, int cy, int r, int rgb) {
+        circle0(cx, cy, r, rgb);
+    }
+
+    public static void fillCircle(int cx, int cy, int r, int rgb) {
+        fillCircle0(cx, cy, r, rgb);
+    }
+
+    // An arc: angles in degrees, clockwise from 3 o'clock (an end below the start wraps through 0); the
+    // stroke is `thickness` pixels wide, inside the radius.
+    public static void arc(int cx, int cy, int r, int startDegrees, int endDegrees, int thickness, int rgb) {
+        arc0(cx, cy, r, startDegrees, endDegrees, thickness, rgb);
+    }
+
+    // Writes a rectangle of the last frame as a 24-bit BMP file (through the VM's file system). False when it
+    // cannot be written.
+    public static boolean screenshot(String path, int x, int y, int width, int height) {
+        return screenshot0(path, x, y, width, height);
     }
 
     // Whether the screen is touched, and where (valid when touched).

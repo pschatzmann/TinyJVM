@@ -10,7 +10,9 @@ public final class Gui {
     private static final int FRAME_MILLIS = 16;
 
     private static Container screen;
+    private static Widget overlay;
     private static boolean running;
+    private static boolean opened;
 
     private Gui() {
     }
@@ -19,6 +21,12 @@ public final class Gui {
     public static void show(Container root) {
         screen = root;
         TextInput.unfocus();
+    }
+
+    // A widget drawn over every screen, which gets the touches on it first (e.g. a home button that a launcher
+    // keeps while a program changes its screens); null removes it. Its position is in screen coordinates.
+    public static void setOverlay(Widget widget) {
+        overlay = widget;
     }
 
     // The screen the loop shows, or null before the first run().
@@ -46,13 +54,28 @@ public final class Gui {
     public static void run(Container root) throws InterruptedException {
         show(root);
         if (running) return;
-        if (!Canvas.open()) throw new IllegalStateException("cannot open the display");
+        open();
         running = true;
         try {
             loop();
         } finally {
             running = false;
         }
+    }
+
+    // Draws one frame of `root` without the loop (for screenshots and tests); opens the display first.
+    public static void render(Container root) {
+        open();
+        Canvas.pump();
+        Canvas.clear(0xFEF7FF);
+        root.paint(0, 0);
+        Canvas.present();
+    }
+
+    private static void open() {
+        if (opened) return;
+        if (!Canvas.open()) throw new IllegalStateException("cannot open the display");
+        opened = true;
     }
 
     private static void loop() throws InterruptedException {
@@ -74,7 +97,8 @@ public final class Gui {
                 py = Canvas.touchY();
             }
             if (touched && !wasTouched) {
-                pressed = root.hit(0, 0, px, py);
+                pressed = overlay != null ? overlay.hit(0, 0, px, py) : null;
+                if (pressed == null) pressed = root.hit(0, 0, px, py);
                 // A touch outside the text inputs and the keyboard takes the focus away from them.
                 if (!(pressed instanceof TextInput) && !(pressed instanceof Keyboard)) TextInput.unfocus();
                 if (pressed != null) pressed.press(px, py);
@@ -97,6 +121,7 @@ public final class Gui {
             }
             Canvas.clear(0xFEF7FF);
             root.paint(0, 0);
+            if (overlay != null && overlay.isVisible()) overlay.paint(0, 0);
             Canvas.present();
             Thread.sleep(FRAME_MILLIS);
         }

@@ -56,6 +56,11 @@ public class Carousel extends Container {
     }
 
     @Override
+    protected boolean wantsDrag() {
+        return true;
+    }
+
+    @Override
     protected void drag(int px, int py) {
         int max = Math.max(0, items.size() * (itemWidth + gap) - gap - width);
         offset = Math.max(0, Math.min(max, dragOffset - (px - dragStart)));

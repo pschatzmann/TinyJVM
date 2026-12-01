@@ -143,8 +143,11 @@ inline void defaultOutput(const char* s, size_t n) {
 // Wall-clock milliseconds since 1970 for System.currentTimeMillis(). Host builds use the system
 // clock. A device has no real-time clock unless the sketch sets one, so it returns the time
 // since boot, as millis() does.
+// The time of day for System.currentTimeMillis (milliseconds since 1970). The ESP32 and the Arduino-Emulator (HOST)
+// have the system clock: on the ESP32 it counts from 1970 at boot until it is set (SNTP, an RTC), so code can tell a
+// valid time from one before 2001. Other Arduino cores have no clock: there it is the time since the start.
 inline int64_t defaultWallMillis() {
-#if defined(ARDUINO)
+#if defined(ARDUINO) && !defined(ESP32) && !defined(HOST)
   return static_cast<int64_t>(millis());
 #else
   return std::chrono::duration_cast<std::chrono::milliseconds>(

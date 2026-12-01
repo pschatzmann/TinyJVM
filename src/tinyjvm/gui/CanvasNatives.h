@@ -53,6 +53,29 @@ inline bool nFillRoundRect(VM&, Slot* a, Slot*) {
   dev().fillRoundRect(a[0].i, a[1].i, a[2].i, a[3].i, a[4].i, static_cast<uint32_t>(a[5].i));
   return true;
 }
+inline bool nLine(VM&, Slot* a, Slot*) {
+  dev().line(a[0].i, a[1].i, a[2].i, a[3].i, static_cast<uint32_t>(a[4].i));
+  return true;
+}
+inline bool nCircle(VM&, Slot* a, Slot*) {
+  dev().circle(a[0].i, a[1].i, a[2].i, static_cast<uint32_t>(a[3].i));
+  return true;
+}
+inline bool nFillCircle(VM&, Slot* a, Slot*) {
+  dev().fillCircle(a[0].i, a[1].i, a[2].i, static_cast<uint32_t>(a[3].i));
+  return true;
+}
+inline bool nArc(VM&, Slot* a, Slot*) {
+  dev().arc(a[0].i, a[1].i, a[2].i, a[3].i, a[4].i, a[5].i, static_cast<uint32_t>(a[6].i));
+  return true;
+}
+inline bool nScreenshot(VM& vm, Slot* a, Slot* ret) {
+  if (!a[0].ref) return vm.throwNew("java/lang/NullPointerException", nullptr);
+  char path[256];
+  vm.stringToUtf8(a[0].ref, path, sizeof(path));
+  ret[0].i = dev().screenshot(path, a[1].i, a[2].i, a[3].i, a[4].i) ? 1 : 0;
+  return true;
+}
 inline bool nText(VM& vm, Slot* a, Slot*) {
   if (!a[1].ref) return vm.throwNew("java/lang/NullPointerException", nullptr);
   char buf[512];
@@ -123,6 +146,11 @@ inline const Binding kCanvasBindings[] = {
     {"tinyjvm/gui/Canvas", "touched0", "()Z", nTouched},
     {"tinyjvm/gui/Canvas", "touchX0", "()I", nTouchX},
     {"tinyjvm/gui/Canvas", "touchY0", "()I", nTouchY},
+    {"tinyjvm/gui/Canvas", "line0", "(IIIII)V", nLine},
+    {"tinyjvm/gui/Canvas", "circle0", "(IIII)V", nCircle},
+    {"tinyjvm/gui/Canvas", "fillCircle0", "(IIII)V", nFillCircle},
+    {"tinyjvm/gui/Canvas", "arc0", "(IIIIIII)V", nArc},
+    {"tinyjvm/gui/Canvas", "screenshot0", "(Ljava/lang/String;IIII)Z", nScreenshot},
 };
 
 }  // namespace detail
