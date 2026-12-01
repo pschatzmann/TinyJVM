@@ -62,6 +62,7 @@ Each chapter is in the [wiki](https://github.com/pschatzmann/TinyJVM/wiki):
 - [Networking](https://github.com/pschatzmann/TinyJVM/wiki/Networking) - java.net on the BSD sockets or the Arduino network classes, the NanoHTTPD server on the host and TLS
 - [Supported Java](https://github.com/pschatzmann/TinyJVM/wiki/Supported-Java) - Supported Java packages and language features, green threads and the third-party libraries that run on TinyJVM
 - [GUI (tinyjvm.gui, desktop and ESP32-S3)](https://github.com/pschatzmann/TinyJVM/wiki/Desktop-GUI) - Widgets written in Java on a small C++ device layer, the launcher, the file dialog and WiFi
+- [GUI elements](https://github.com/pschatzmann/TinyJVM/wiki/GUI-elements) - Every widget, icon and layout of tinyjvm.gui, with a picture
 - [Tests](https://github.com/pschatzmann/TinyJVM/wiki/Tests) - The host test suite (CTest), and the test runs on an ESP32-S3
 - [Java class library](https://github.com/pschatzmann/TinyJVM/wiki/Java-class-library) - The embedded Java class library
 - [Javadoc API reference](https://pschatzmann.github.io/TinyJVM/api/) - Generated reference for the Java class library
