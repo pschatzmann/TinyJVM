@@ -111,7 +111,7 @@ dialog for the SD card.
 Why this is easier than in C++: a screen is a few lines of Java, an event handler is a lambda, and objects you no
 longer need are collected by the garbage collector. Because the same sketch runs in a desktop window, you design and
 click through the UI on your PC and flash it when it is done. The toolkit even takes its own screenshots
-(`Canvas.screenshot()`): the [gallery in the wiki](https://github.com/pschatzmann/TinyJVM/wiki/GUI-elements), with a
+(`Canvas.screenshot()`): the [gallery in the wiki](https://github.com/pschatzmann/TinyJVM/wiki/GUI), with a
 picture of each of the 56 elements, was produced by a 30-line Java program.
 
 Two limits: the colors are the Material 3 light scheme only (no themes or dark mode yet), and the fonts come in three
@@ -130,7 +130,7 @@ To be fair about the trade-offs:
 
 The library is on GitHub: [pschatzmann/TinyJVM](https://github.com/pschatzmann/TinyJVM). The
 [wiki](https://github.com/pschatzmann/TinyJVM/wiki) has a quick start for Arduino, the build instructions, and a
-[gallery of the GUI elements](https://github.com/pschatzmann/TinyJVM/wiki/GUI-elements) with a picture of each one.
+[gallery of the GUI elements](https://github.com/pschatzmann/TinyJVM/wiki/GUI) with a picture of each one.
 
 If your firmware is mostly logic and you miss the Java ecosystem, give it a try: keep the drivers in C++, and write
 the rest in Java.
